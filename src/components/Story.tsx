@@ -5,6 +5,7 @@ import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { companies, profile, story, storyVideo } from "@/data/profile";
 import { EASE, EASE_IN, DUR, stagger } from "@/lib/motion";
 import FrameScrub from "./FrameScrub";
+import { heroOrbRect } from "@/lib/heroOrb";
 
 const Story3D = dynamic(() => import("./Story3D"), { ssr: false });
 
@@ -18,6 +19,9 @@ export default function Story() {
   const progress = useRef(0);
   const mouse = useRef({ x: 0, y: 0 });
   const [active, setActive] = useState(0);
+  // the hero's text waits for the intro to hand over; the CSS poster orb covers until the live 3D is ready
+  const [revealed, setRevealed] = useState(false);
+  const [live, setLive] = useState(false);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const last = story.length - 1;
 
@@ -27,6 +31,18 @@ export default function Story() {
     progress.current = Math.min(last, k + (f < 0.22 ? 0 : f > 0.82 ? 1 : (f - 0.22) / 0.6));
     setActive(Math.min(last, Math.round(raw)));
   });
+
+  useEffect(() => {
+    type W = Window & { __sh3dReady?: boolean; __shRevealed?: boolean };
+    const onReveal = () => setRevealed(true), onLive = () => setLive(true);
+    window.addEventListener("sh-revealed", onReveal);
+    window.addEventListener("sh-3d-ready", onLive);
+    // flags may already be set if the events fired before this effect ran
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if ((window as W).__shRevealed) setRevealed(true);
+    if ((window as W).__sh3dReady) setLive(true);
+    return () => { window.removeEventListener("sh-revealed", onReveal); window.removeEventListener("sh-3d-ready", onLive); };
+  }, []);
 
   useEffect(() => {
     const move = (e: PointerEvent) => { mouse.current = { x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 }; };
@@ -57,18 +73,19 @@ export default function Story() {
 
         {/* layer 1: headline behind the object. Every chapter is mounted; only the active one is shown. */}
         <div className="pointer-events-none absolute inset-0 z-0 mx-auto grid max-w-[1440px] content-end px-5 pb-[44vh] md:content-center md:px-24 md:pb-0">
-          {story.map((ch, i) => <Headline key={ch.shape} text={ch.headline} index={i} state={i === active ? 0 : i < active ? -1 : 1} />)}
+          {story.map((ch, i) => <Headline key={ch.shape} text={ch.headline} index={i} state={i === active ? (revealed ? 0 : 1) : i < active ? -1 : 1} />)}
         </div>
 
         {/* layer 2: the 3D object (opaque, so it truly covers the type) */}
         <div className="absolute inset-0 z-10">
+          {!storyVideo && <PosterOrb hidden={live} />}
           {storyVideo ? <FrameScrub {...storyVideo} progress={progress} chapters={story.length} /> : <Story3D shapes={story.map((s) => s.shape)} progress={progress} mouse={mouse} />}
         </div>
 
         {/* layer 3: paper tag cards */}
         <div className="pointer-events-none absolute inset-0 z-20 hidden md:block">
           {story.map((ch, ci) => ch.tags.map((t, i) => {
-            const on = ci === active;
+            const on = ci === active && revealed;
             return (
               <motion.span key={`${ch.shape}-${t}`} aria-hidden={!on}
                 className={`caps absolute px-4 py-2 text-[11px] shadow-[0_10px_30px_-12px_rgba(30,22,17,0.45)] ${i % 2 ? "bg-paper text-ink ring-1 ring-line" : "bg-ink text-paper"}`}
@@ -85,7 +102,7 @@ export default function Story() {
         <div className="absolute inset-x-0 bottom-0 z-30 mx-auto grid max-w-[1440px] items-end gap-5 px-5 pb-7 md:grid-cols-[minmax(0,420px)_1fr_auto] md:gap-10 md:px-24 md:pb-10">
           <div className="grid">
             {story.map((ch, i) => (
-              <Fade key={ch.shape} on={i === active} delay={0.12}>
+              <Fade key={ch.shape} on={i === active && revealed} delay={0.12}>
                 <p className="caps mb-3 text-[10px] text-gold">{i === 0 ? `${profile.name} · ${profile.now}` : ch.company}</p>
                 <p className="line-clamp-4 text-[14px] leading-relaxed text-ink-2 md:line-clamp-none">{ch.body}</p>
                 {i === 0 && (
@@ -100,7 +117,7 @@ export default function Story() {
           <div className="hidden md:block" />
           <div className="grid">
             {story.map((ch, i) => (
-              <Fade key={ch.shape} on={i === active} delay={0.2}>
+              <Fade key={ch.shape} on={i === active && revealed} delay={0.2}>
                 {i === 0 ? (
                   <ul className="caps flex flex-wrap gap-x-5 gap-y-1 text-[10px] text-mute md:max-w-[360px] md:justify-end md:text-right">
                     {companies.map((co) => <li key={co}>{co}</li>)}
@@ -163,5 +180,21 @@ function Fade({ on, delay, children }: { on: boolean; delay: number; children: R
       animate={on ? { opacity: 1, y: 0, transition: { duration: DUR.slow, ease: EASE, delay } } : { opacity: 0, y: 14, transition: { duration: 0.18 } }}>
       {children}
     </motion.div>
+  );
+}
+
+/** still gold orb drawn in CSS exactly where the 3D orb renders; fades out once the live scene is on screen */
+function PosterOrb({ hidden }: { hidden: boolean }) {
+  const [r, setR] = useState<{ x: number; y: number; d: number } | null>(null);
+  useEffect(() => {
+    const f = () => setR(heroOrbRect(innerWidth, innerHeight));
+    f(); addEventListener("resize", f);
+    return () => removeEventListener("resize", f);
+  }, []);
+  if (!r) return null;
+  return (
+    <motion.div aria-hidden className="pointer-events-none absolute rounded-full bg-[radial-gradient(circle_at_36%_30%,#fff3c8_0_4%,#e7c56f_14%,#c4952f_46%,#8a6216_80%,#5c3f0b_100%)] shadow-[inset_-18px_-26px_60px_rgba(60,35,5,0.4)]"
+      style={{ left: r.x - r.d / 2, top: r.y - r.d / 2, width: r.d, height: r.d }}
+      initial={false} animate={{ opacity: hidden ? 0 : 1 }} transition={{ duration: 0.6, ease: EASE }} />
   );
 }

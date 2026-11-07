@@ -31,6 +31,8 @@ body {
 
 :focus:not(:focus-visible) { outline: none; }
 :focus-visible { outline: 2px solid #b8893b; outline-offset: 3px; border-radius: 9999px; }
+.no-intro [data-intro] { display: none; }
+
 ::selection { background: #1e1611; color: #efe8dc; }
 
 /* paper grain, ambient layer */

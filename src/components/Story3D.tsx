@@ -1,13 +1,29 @@
 "use client";
 import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
+import { ContactShadows, Environment, Lightformer, Preload } from "@react-three/drei";
 import * as THREE from "three";
 import type { Chapter as ChapterData } from "@/data/profile";
 import { Chapter } from "./scene/kit";
 import { AsyncScene, CampaignScene, ErpScene, LoansScene, McpScene, OrbScene, RouterScene, TelecomScene } from "./scene/Scenes";
 
 // One studio stage; each chapter is its own scene that acts out the project it describes.
+
+// Loading signals for the intro: the 3D chunk has arrived, then the first frames are on screen.
+if (typeof window !== "undefined") window.dispatchEvent(new Event("sh-3d-chunk"));
+
+/** fires "sh-3d-ready" once a couple of real frames have rendered (shaders compiled, textures uploaded) */
+function ReadySignal() {
+  const frames = useRef(0);
+  useFrame(() => {
+    frames.current++;
+    if (frames.current === 3) {
+      (window as unknown as { __sh3dReady?: boolean }).__sh3dReady = true;
+      window.dispatchEvent(new Event("sh-3d-ready"));
+    }
+  });
+  return null;
+}
 const SCENES: Record<ChapterData["shape"], () => React.JSX.Element> = {
   orb: OrbScene, telecom: TelecomScene, campaign: CampaignScene, erp: ErpScene,
   mcp: McpScene, router: RouterScene, async: AsyncScene, loans: LoansScene,
@@ -27,14 +43,14 @@ function Stage({ shapes, progress, mouse }: { shapes: ChapterData["shape"][]; pr
   return (
     <group ref={root}>
       {shapes.map((s, i) => { const S = SCENES[s]; return <Chapter key={s} index={i} progress={progress}><S /></Chapter>; })}
-      <ContactShadows position={[0, -2.1, 0]} opacity={0.45} scale={12} blur={2.4} far={4.5} resolution={512} color="#3a2a1e" frames={Infinity} />
+      <ContactShadows position={[0, -2.1, 0]} opacity={0.45} scale={12} blur={2.4} far={4.5} resolution={256} color="#3a2a1e" frames={Infinity} />
     </group>
   );
 }
 
 export default function Story3D({ shapes, progress, mouse }: { shapes: ChapterData["shape"][]; progress: React.RefObject<number>; mouse: React.RefObject<{ x: number; y: number }> }) {
   return (
-    <Canvas camera={{ position: [0, 0.3, 7], fov: 42 }} dpr={[1, 1.75]} gl={{ antialias: true, alpha: true }}>
+    <Canvas camera={{ position: [0, 0.3, 7], fov: 42 }} dpr={[1, 1.5]} gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}>
       <ambientLight intensity={0.45} />
       <directionalLight position={[3, 5, 4]} intensity={1.3} color="#fff4e2" />
       <Stage shapes={shapes} progress={progress} mouse={mouse} />
@@ -46,6 +62,9 @@ export default function Story3D({ shapes, progress, mouse }: { shapes: ChapterDa
         <Lightformer form="rect" intensity={1.4} color="#ffffff" position={[6, 2, 1]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} />
         <Lightformer form="ring" intensity={2.2} color="#fff1d6" position={[0, 3, 6]} scale={3} />
       </Environment>
+      {/* compile every chapter's shaders and upload textures up front, so scrolling never stalls */}
+      <Preload all />
+      <ReadySignal />
     </Canvas>
   );
 }

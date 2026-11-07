@@ -1,3 +1,4 @@
+import Intro from "@/components/Intro";
 import Nav from "@/components/Nav";
 import Story from "@/components/Story";
 import Numbers from "@/components/Numbers";
@@ -10,6 +11,7 @@ import Footer from "@/components/Footer";
 export default function Home() {
   return (
     <>
+      <Intro />
       <Nav />
       <main id="main">
         <Story />
