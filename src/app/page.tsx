@@ -3,7 +3,7 @@ import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
 import Stats from "@/components/Stats";
-import SystemMap from "@/components/SystemMap";
+import Story from "@/components/Story";
 import Journey from "@/components/Journey";
 import Tagline from "@/components/Tagline";
 import About from "@/components/About";
@@ -20,7 +20,7 @@ export default function Home() {
         <Hero />
         <Marquee />
         <Stats />
-        <SystemMap />
+        <Story />
         <Tagline />
         <Journey />
         <About />

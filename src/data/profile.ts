@@ -195,3 +195,30 @@ export const education = {
   cgpa: "8.81 / 10",
   certs: ["Building with the Claude API", "Introduction to Model Context Protocol", "Claude Code in Action"],
 };
+
+// Scroll story (replaces the System map). One particle object morphs through these chapters.
+// Shape ids map to generators in components/StoryScene.tsx.
+export type Chapter = {
+  shape: "orb" | "mcp" | "router" | "queue" | "bus" | "grid" | "ingot";
+  headline: string;
+  company?: string;
+  body: string;
+  tags: string[];
+  metrics: { k: string; v: string }[];
+};
+
+const scene = (id: Scene["id"]) => scenes.find((s) => s.id === id)!;
+
+export const story: Chapter[] = [
+  { shape: "orb", headline: "One request.", body: "Follow it through five years of systems I designed and shipped. Scroll.", tags: [], metrics: [] },
+  { shape: "mcp", headline: "Wake the agents.", company: "Clientell AI", body: scene("mcp").body, tags: ["Gmail", "Outlook", "Drive", "Teams", "Jira", "SharePoint"], metrics: scene("mcp").metrics },
+  { shape: "router", headline: "Route it right.", company: "Clientell AI", body: scene("router").body, tags: ["classifier", "tier 1", "tier 2", "no tool loops"], metrics: scene("router").metrics },
+  { shape: "queue", headline: "Queue it. Ship it.", company: "Clientell AI", body: scene("async").body, tags: ["redis", "11 workers", "uvicorn", "p95 250ms"], metrics: scene("async").metrics },
+  { shape: "bus", headline: "Never drop a record.", company: "WizCommerce", body: scene("events").body, tags: ["QuickBooks", "NetSuite", "SOS", "CDC"], metrics: scene("events").metrics },
+  { shape: "grid", headline: "Scale to a million.", company: "Cogno AI", body: scene("lambda").body, tags: ["SQS", "Lambda", "S3", "1M+ users"], metrics: scene("lambda").metrics },
+  { shape: "ingot", headline: "Lend, end to end.", company: "Kotak Mahindra Bank · now", body: scene("loans").body, tags: ["KYC", "valuation", "underwriting", "sanction", "disbursement"], metrics: scene("loans").metrics },
+];
+
+// Optional: scrub an AI generated video instead of the live 3D object.
+// Export frames with scripts/video-to-frames.sh, then set e.g. { path: "/story/frame_", count: 240, ext: "webp" }.
+export const storyVideo: { path: string; count: number; ext: string } | null = null;
