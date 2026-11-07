@@ -196,10 +196,10 @@ export const education = {
   certs: ["Building with the Claude API", "Introduction to Model Context Protocol", "Claude Code in Action"],
 };
 
-// Scroll story (replaces the System map). One particle object morphs through these chapters.
-// Shape ids map to generators in components/StoryScene.tsx.
+// Scroll story: opens the page as the hero, then one 3D object transforms through each chapter.
+// Shape ids map to layouts in components/Story3D.tsx.
 export type Chapter = {
-  shape: "orb" | "mcp" | "router" | "queue" | "bus" | "grid" | "ingot";
+  shape: "orb" | "telecom" | "campaign" | "erp" | "mcp" | "router" | "async" | "loans";
   headline: string;
   company?: string;
   body: string;
@@ -210,13 +210,14 @@ export type Chapter = {
 const scene = (id: Scene["id"]) => scenes.find((s) => s.id === id)!;
 
 export const story: Chapter[] = [
-  { shape: "orb", headline: "One request.", body: "Follow it through five years of systems I designed and shipped. Scroll.", tags: [], metrics: [] },
-  { shape: "mcp", headline: "Wake the agents.", company: "Clientell AI", body: scene("mcp").body, tags: ["Gmail", "Outlook", "Drive", "Teams", "Jira", "SharePoint"], metrics: scene("mcp").metrics },
-  { shape: "router", headline: "Route it right.", company: "Clientell AI", body: scene("router").body, tags: ["classifier", "tier 1", "tier 2", "no tool loops"], metrics: scene("router").metrics },
-  { shape: "queue", headline: "Queue it. Ship it.", company: "Clientell AI", body: scene("async").body, tags: ["redis", "11 workers", "uvicorn", "p95 250ms"], metrics: scene("async").metrics },
-  { shape: "bus", headline: "Never drop a record.", company: "WizCommerce", body: scene("events").body, tags: ["QuickBooks", "NetSuite", "SOS", "CDC"], metrics: scene("events").metrics },
-  { shape: "grid", headline: "Scale to a million.", company: "Cogno AI", body: scene("lambda").body, tags: ["SQS", "Lambda", "S3", "1M+ users"], metrics: scene("lambda").metrics },
-  { shape: "ingot", headline: "Lend, end to end.", company: "Kotak Mahindra Bank · now", body: scene("loans").body, tags: ["KYC", "valuation", "underwriting", "sanction", "disbursement"], metrics: scene("loans").metrics },
+  { shape: "orb", headline: "Built to last.", body: "Backend and AI engineer in Bangalore. Five years of Python, Go and FastAPI on AWS and GCP. Scroll through what I built, from my first team to today.", tags: ["Python", "Go", "AI agents"], metrics: [] },
+  { shape: "telecom", headline: "Read the network.", company: "Guavus (Thales) · 2021", body: "Telecom scale analytics: re-architected SQLstream and NWDAF components and tuned the data pipelines, with REST APIs and end to end tests on the critical paths.", tags: ["SQLstream", "NWDAF", "REST"], metrics: [{ k: "execution", v: "+40%" }, { k: "deploy time", v: "−30%" }, { k: "test coverage", v: "98%" }] },
+  { shape: "campaign", headline: "Reach a million.", company: "Cogno AI (Exotel) · 2022", body: scene("lambda").body, tags: ["SQS", "Lambda", "Airflow"], metrics: scene("lambda").metrics },
+  { shape: "erp", headline: "Never drop a record.", company: "WizCommerce · 2024", body: scene("events").body, tags: ["Pub/Sub", "CDC", "Cloud Tasks"], metrics: scene("events").metrics },
+  { shape: "mcp", headline: "Wake the agents.", company: "Clientell AI · 2025", body: scene("mcp").body, tags: ["MCP", "Multi tenant", "Parallel"], metrics: scene("mcp").metrics },
+  { shape: "router", headline: "Route it right.", company: "Clientell AI · 2025", body: scene("router").body, tags: ["Classifier", "225KB skipped", "No loops"], metrics: scene("router").metrics },
+  { shape: "async", headline: "Queue it. Ship it.", company: "Clientell AI · 2026", body: scene("async").body, tags: ["Redis", "11 workers", "Uvicorn"], metrics: scene("async").metrics },
+  { shape: "loans", headline: "Lend, end to end.", company: "Kotak Mahindra Bank · now", body: scene("loans").body, tags: ["KYC", "Valuation", "Sanction"], metrics: scene("loans").metrics },
 ];
 
 // Optional: scrub an AI generated video instead of the live 3D object.

@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
-import { SoundProvider } from "@/components/Sound";
 import SmoothScroll from "@/components/SmoothScroll";
-import Cursor from "@/components/Cursor";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const serif = Instrument_Serif({ variable: "--font-serif", subsets: ["latin"], weight: "400" });
 
 const title = "Sampat Hake · Backend & AI Engineer";
 const description =
@@ -22,7 +21,7 @@ export const metadata: Metadata = {
   authors: [{ name: "Sampat Hake", url: "https://sampathake.in" }],
 };
 
-export const viewport: Viewport = { themeColor: "#050505", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#efe8dc", colorScheme: "light" };
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -40,16 +39,13 @@ const jsonLd = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${serif.variable} antialiased`}>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-acid focus:px-4 focus:py-2 focus:text-ink">Skip to content</a>
-        <SoundProvider>
-          <SmoothScroll />
-          <Cursor />
-          <div className="grain" aria-hidden />
-          {children}
-        </SoundProvider>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">Skip to content</a>
+        <SmoothScroll />
+        <div className="grain" aria-hidden />
+        {children}
       </body>
     </html>
   );

@@ -1,16 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { story, storyVideo } from "@/data/profile";
+import { motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { companies, profile, story, storyVideo } from "@/data/profile";
 import { EASE, EASE_IN, DUR, stagger } from "@/lib/motion";
 import FrameScrub from "./FrameScrub";
 
-const StoryScene = dynamic(() => import("./StoryScene"), { ssr: false });
+const Story3D = dynamic(() => import("./Story3D"), { ssr: false });
 
-// Tag chips float around the object, placed on a loose ring.
-const SPOTS = [[12, 22], [74, 18], [84, 52], [70, 80], [18, 74], [8, 48]];
+// Paper tag cards scattered near the object (like the reel's ORIGIN / ROAST cards).
+const SPOTS = [[58, 20, -8], [86, 30, 6], [80, 74, -4]];
 
+// The page opens here: chapter 0 is the hero, then one object transforms chapter by chapter.
+// Layer order: headline (back) → 3D object → tags → copy (front).
 export default function Story() {
   const ref = useRef<HTMLElement>(null);
   const progress = useRef(0);
@@ -20,11 +22,9 @@ export default function Story() {
   const last = story.length - 1;
 
   useMotionValueEvent(scrollYProgress, "change", (v) => {
-    // hold each finished shape a moment: map scroll to chapters with a flat "rest" at every integer
-    const raw = v * last;
-    const k = Math.floor(raw), f = raw - k;
-    const held = f < 0.2 ? 0 : f > 0.85 ? 1 : (f - 0.2) / 0.65;
-    progress.current = Math.min(last, k + held);
+    // each finished shape holds for a moment before the next transformation starts
+    const raw = v * last, k = Math.floor(raw), f = raw - k;
+    progress.current = Math.min(last, k + (f < 0.22 ? 0 : f > 0.82 ? 1 : (f - 0.22) / 0.6));
     setActive(Math.min(last, Math.round(raw)));
   });
 
@@ -34,91 +34,134 @@ export default function Story() {
     return () => window.removeEventListener("pointermove", move);
   }, []);
 
-  const c = story[active];
-  const words = c.headline.split(" ");
+  const jump = (i: number) => {
+    const el = ref.current; if (!el) return;
+    const top = el.offsetTop + ((el.offsetHeight - innerHeight) * i) / last;
+    window.scrollTo({ top, behavior: "smooth" });
+  };
 
   return (
-    <section ref={ref} id="systems" aria-label="What I built" className="relative" style={{ height: `${story.length * 100}vh` }}>
+    <section ref={ref} id="work" aria-label="What I built" className="relative" style={{ height: `${story.length * 100}vh` }}>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        {/* chapter rail */}
-        <div className="absolute inset-x-0 top-0 z-30 mx-auto flex max-w-[1400px] items-center justify-between px-4 pt-24 md:px-8 md:pt-28">
-          <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-fog"><span className="text-acid">02</span> / What I built</p>
-          <ol className="flex items-center gap-1.5" aria-label="Chapters">
-            {story.map((s, i) => (
-              <li key={s.shape}>
-                <motion.span className="block h-1.5 rounded-full" initial={false}
-                  animate={{ width: i === active ? 28 : 6, backgroundColor: i <= active ? "#c8ff2e" : "#333333" }}
-                  transition={{ duration: DUR.base, ease: EASE }} />
-              </li>
-            ))}
-          </ol>
+        {/* chapter rail, left edge */}
+        <ol className="absolute left-5 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-3 md:left-10 md:flex" aria-label="Chapters">
+          {story.map((s, i) => (
+            <li key={s.shape}>
+              <button onClick={() => jump(i)} aria-label={`Chapter ${i}: ${s.headline}`} className="grid h-4 w-4 place-items-center">
+                <motion.span className="block rounded-full bg-ink" initial={false}
+                  animate={{ width: i === active ? 8 : 4, height: i === active ? 8 : 4, opacity: i === active ? 1 : 0.3 }} transition={{ duration: DUR.base, ease: EASE }} />
+              </button>
+            </li>
+          ))}
+        </ol>
+
+        {/* layer 1: headline behind the object. Every chapter is mounted; only the active one is shown. */}
+        <div className="pointer-events-none absolute inset-0 z-0 mx-auto grid max-w-[1440px] content-end px-5 pb-[44vh] md:content-center md:px-24 md:pb-0">
+          {story.map((ch, i) => <Headline key={ch.shape} text={ch.headline} index={i} state={i === active ? 0 : i < active ? -1 : 1} />)}
         </div>
 
-        {/* layer 1: giant headline BEHIND the object */}
-        <div className="pointer-events-none absolute inset-0 z-0 flex items-start justify-center px-4 pt-[30vh] md:items-center md:pt-0">
-          <AnimatePresence mode="wait">
-            <motion.h3 key={c.headline} className="text-center text-[15vw] font-semibold uppercase leading-[0.82] tracking-[-0.06em] text-bone/[0.16] [-webkit-text-stroke:1px_rgba(242,242,238,0.22)] md:text-[10.5vw]">
-              {words.map((w, i) => (
-                <span key={i} className="mr-[0.18em] inline-block overflow-hidden pb-[0.04em] align-top last:mr-0">
-                  <motion.span className="inline-block"
-                    initial={{ y: "105%" }} animate={{ y: "0%", transition: { duration: DUR.slow, ease: EASE, delay: i * stagger(words.length, 0.3, 0.08) } }}
-                    exit={{ y: "-105%", transition: { duration: 0.3, ease: EASE_IN, delay: i * 0.03 } }}>
-                    {w}
-                  </motion.span>
-                </span>
-              ))}
-            </motion.h3>
-          </AnimatePresence>
+        {/* layer 2: the 3D object (opaque, so it truly covers the type) */}
+        <div className="absolute inset-0 z-10">
+          {storyVideo ? <FrameScrub {...storyVideo} progress={progress} chapters={story.length} /> : <Story3D shapes={story.map((s) => s.shape)} progress={progress} mouse={mouse} />}
         </div>
 
-        {/* layer 2: the object, in front of the headline */}
-        <div className="absolute inset-0 z-10" data-cursor="Scroll">
-          {storyVideo ? <FrameScrub {...storyVideo} progress={progress} chapters={story.length} /> : <StoryScene shapes={story.map((s) => s.shape)} progress={progress} mouse={mouse} />}
-        </div>
-
-        {/* layer 3: floating tags around the object */}
+        {/* layer 3: paper tag cards */}
         <div className="pointer-events-none absolute inset-0 z-20 hidden md:block">
-          <AnimatePresence>
-            {c.tags.map((t, i) => (
-              <motion.span key={`${c.shape}-${t}`} className="absolute rounded-full border border-acid/40 bg-ink/70 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-acid backdrop-blur"
-                style={{ left: `${SPOTS[i % SPOTS.length][0]}%`, top: `${SPOTS[i % SPOTS.length][1]}%` }}
-                initial={{ opacity: 0, y: 14, rotate: -6, scale: 0.8 }}
-                animate={{ opacity: 1, y: 0, rotate: i % 2 ? 3 : -3, scale: 1, transition: { type: "spring", stiffness: 260, damping: 18, delay: 0.35 + i * 0.06 } }}
-                exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.2, ease: EASE_IN } }}>
+          {story.map((ch, ci) => ch.tags.map((t, i) => {
+            const on = ci === active;
+            return (
+              <motion.span key={`${ch.shape}-${t}`} aria-hidden={!on}
+                className={`caps absolute px-4 py-2 text-[11px] shadow-[0_10px_30px_-12px_rgba(30,22,17,0.45)] ${i % 2 ? "bg-paper text-ink ring-1 ring-line" : "bg-ink text-paper"}`}
+                style={{ left: `${SPOTS[i][0]}%`, top: `${SPOTS[i][1]}%` }}
+                initial={false}
+                animate={on ? { opacity: 1, y: 0, rotate: SPOTS[i][2], transition: { type: "spring", stiffness: 180, damping: 16, delay: 0.45 + i * 0.08 } } : { opacity: 0, y: 24, rotate: SPOTS[i][2] * 2, transition: { duration: 0.2, ease: EASE_IN } }}>
                 {t}
               </motion.span>
-            ))}
-          </AnimatePresence>
+            );
+          }))}
         </div>
 
-        {/* layer 4: chapter copy, bottom */}
-        <div className="absolute inset-x-0 bottom-0 z-30 mx-auto grid max-w-[1400px] items-end gap-6 px-4 pb-8 md:grid-cols-[auto_1fr_auto] md:gap-10 md:px-8 md:pb-10">
-          <AnimatePresence mode="wait">
-            <motion.div key={`n-${active}`} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0, transition: { duration: DUR.slow, ease: EASE } }} exit={{ opacity: 0, y: -10, transition: { duration: 0.2 } }}
-              className="hidden font-mono text-6xl font-medium leading-none text-acid md:block md:text-8xl">
-              {active === 0 ? "00" : String(active).padStart(2, "0")}
-            </motion.div>
-          </AnimatePresence>
-          <AnimatePresence mode="wait">
-            <motion.div key={`b-${active}`} className="max-w-xl"
-              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0, transition: { duration: DUR.slow, ease: EASE, delay: 0.1 } }} exit={{ opacity: 0, transition: { duration: 0.2 } }}>
-              <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-acid"><span className="md:hidden">{String(active).padStart(2, "0")} · </span>{c.company ?? "Start here"}</p>
-              <p className="line-clamp-3 text-sm leading-relaxed text-bone/75 md:line-clamp-none md:text-base">{c.body}</p>
-            </motion.div>
-          </AnimatePresence>
-          <AnimatePresence mode="wait">
-            <motion.ul key={`m-${active}`} className="flex gap-6"
-              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0, transition: { duration: DUR.slow, ease: EASE, delay: 0.18 } }} exit={{ opacity: 0, transition: { duration: 0.2 } }}>
-              {c.metrics.map((m) => (
-                <li key={m.k}>
-                  <div className="font-mono text-xl font-medium text-bone md:text-3xl">{m.v}</div>
-                  <div className="mt-1 font-mono text-[10px] uppercase tracking-widest text-fog">{m.k}</div>
-                </li>
-              ))}
-            </motion.ul>
-          </AnimatePresence>
+        {/* layer 4: copy (all chapters stacked in one grid cell, crossfaded) */}
+        <div className="absolute inset-x-0 bottom-0 z-30 mx-auto grid max-w-[1440px] items-end gap-5 px-5 pb-7 md:grid-cols-[minmax(0,420px)_1fr_auto] md:gap-10 md:px-24 md:pb-10">
+          <div className="grid">
+            {story.map((ch, i) => (
+              <Fade key={ch.shape} on={i === active} delay={0.12}>
+                <p className="caps mb-3 text-[10px] text-gold">{i === 0 ? `${profile.name} · ${profile.now}` : ch.company}</p>
+                <p className="line-clamp-4 text-[14px] leading-relaxed text-ink-2 md:line-clamp-none">{ch.body}</p>
+                {i === 0 && (
+                  <div className="mt-5 flex items-center gap-6">
+                    <button onClick={() => jump(1)} tabIndex={active === 0 ? 0 : -1} className="caps h-10 rounded-full bg-ink px-6 text-[11px] text-paper transition-transform duration-300 hover:scale-[1.04] active:scale-95">See my work</button>
+                    <a href={profile.resume} target="_blank" rel="noopener" tabIndex={active === 0 ? 0 : -1} className="caps link-u text-[11px]">Resume</a>
+                  </div>
+                )}
+              </Fade>
+            ))}
+          </div>
+          <div className="hidden md:block" />
+          <div className="grid">
+            {story.map((ch, i) => (
+              <Fade key={ch.shape} on={i === active} delay={0.2}>
+                {i === 0 ? (
+                  <ul className="caps flex flex-wrap gap-x-5 gap-y-1 text-[10px] text-mute md:max-w-[360px] md:justify-end md:text-right">
+                    {companies.map((co) => <li key={co}>{co}</li>)}
+                  </ul>
+                ) : (
+                  <ul className="flex gap-7">
+                    {ch.metrics.map((m) => (
+                      <li key={m.k}>
+                        <div className="serif text-3xl leading-none text-ink md:text-5xl">{m.v}</div>
+                        <div className="caps mt-2 text-[9px] text-mute">{m.k}</div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Fade>
+            ))}
+          </div>
         </div>
+
+        {active === 0 && (
+          <motion.button onClick={() => jump(1)} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 1.2 } }}
+            className="caps absolute bottom-10 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-2 text-[10px] text-mute md:flex">
+            Scroll <motion.span animate={{ y: [0, 4, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}>↓</motion.span>
+          </motion.button>
+        )}
       </div>
     </section>
+  );
+}
+
+/** chapter headline: words rise in when active, leave upward when passed, wait below when upcoming */
+function Headline({ text, index, state }: { text: string; index: number; state: -1 | 0 | 1 }) {
+  const words = text.split(" ");
+  const on = state === 0;
+  return (
+    <div className="col-start-1 row-start-1" aria-hidden={!on}>
+      <motion.p className="serif mb-2 text-3xl text-ink-2 md:text-5xl" initial={false}
+        animate={{ opacity: on ? 1 : 0, y: on ? 0 : 16 }} transition={{ duration: on ? DUR.slow : 0.2, ease: EASE }}>
+        {index === 0 ? "\u00a0" : `${index}.`}
+      </motion.p>
+      <h2 className="serif max-w-[11ch] text-[19vw] uppercase leading-[0.84] tracking-[-0.015em] text-ink md:text-[11.5vw]">
+        {words.map((w, i) => (
+          <span key={i} className="mr-[0.16em] inline-block overflow-hidden align-top last:mr-0">
+            <motion.span className="inline-block" initial={false}
+              animate={{ y: on ? "0%" : state < 0 ? "-115%" : "115%" }}
+              transition={on ? { duration: DUR.slow + 0.1, ease: EASE, delay: 0.12 + i * stagger(words.length, 0.32, 0.09) } : { duration: 0.32, ease: EASE_IN, delay: i * 0.03 }}>
+              {w}
+            </motion.span>
+          </span>
+        ))}
+      </h2>
+    </div>
+  );
+}
+
+/** stacked crossfade cell */
+function Fade({ on, delay, children }: { on: boolean; delay: number; children: React.ReactNode }) {
+  return (
+    <motion.div className={`col-start-1 row-start-1 ${on ? "" : "pointer-events-none"}`} aria-hidden={!on} initial={false}
+      animate={on ? { opacity: 1, y: 0, transition: { duration: DUR.slow, ease: EASE, delay } } : { opacity: 0, y: 14, transition: { duration: 0.18 } }}>
+      {children}
+    </motion.div>
   );
 }
