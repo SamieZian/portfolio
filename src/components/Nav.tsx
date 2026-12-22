@@ -54,8 +54,8 @@ export default function Nav() {
                 </li>
               ))}
               <li>
-                <Link href="/games" className="caps flex items-center gap-2 text-[11px] text-ink-2 transition-colors duration-300 hover:text-ink">
-                  Games <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+                <Link href="/games" className="caps relative text-[11px] text-ink-2 transition-colors duration-300 hover:text-ink">
+                  Games<span aria-hidden className="absolute -right-3 top-0.5 h-1.5 w-1.5 rounded-full bg-gold" />
                 </Link>
               </li>
             </ul>

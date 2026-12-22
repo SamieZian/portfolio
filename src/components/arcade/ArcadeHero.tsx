@@ -61,9 +61,9 @@ export default function ArcadeHero() {
     <section aria-label="Honk Arcade" className="relative mx-auto overflow-x-clip grid max-w-[1440px] items-center gap-14 px-5 pb-20 pt-32 md:min-h-[100svh] md:grid-cols-[1.05fr_1fr] md:gap-10 md:px-24 md:pb-24 md:pt-28">
       <div className="relative z-10">
         <motion.p className="caps mb-8 flex items-center gap-3 text-[10px] text-ink-2" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: DUR.base, ease: EASE }}>
-          <span className="h-1.5 w-1.5 rounded-full bg-gold" /> Honk Arcade · A side project by Sampat Hake
+          <span className="h-1.5 w-1.5 rounded-full bg-gold" /> {games.length} games · Free · No download
         </motion.p>
-        <h1 className="serif text-[19vw] uppercase leading-[0.84] tracking-[-0.01em] md:text-[8.4vw]">
+        <h1 className="serif text-[19vw] uppercase leading-[0.84] tracking-[-0.01em] md:text-[6.4vw] xl:text-[7.4vw] 2xl:text-[7.8rem]">
           <Rise delay={0.05}>Small games.</Rise>
           <Rise delay={0.15}><span className="text-gold">Big chaos.</span></Rise>
         </h1>

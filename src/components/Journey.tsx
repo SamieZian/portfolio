@@ -23,13 +23,13 @@ export default function Journey() {
           return (
             <li key={r.company} className="border-b border-line">
               <button onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen}
-                className="group grid w-full grid-cols-[2.5rem_1fr_auto] items-baseline gap-4 py-6 text-left md:grid-cols-[4rem_1.4fr_1fr_auto] md:gap-8 md:py-8">
+                className="group grid w-full grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-4 py-6 text-left md:grid-cols-[4rem_minmax(0,1.5fr)_minmax(0,1fr)_13rem] md:gap-8 md:py-8">
                 <span className="caps text-[10px] text-mute">0{i + 1}</span>
-                <span className="serif text-4xl uppercase leading-none transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-3 md:text-6xl">
+                <span className="serif text-4xl uppercase leading-[0.9] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-3 md:text-5xl xl:text-6xl">
                   {r.company}
                 </span>
                 <span className="hidden text-[14px] text-ink-2 md:block">{r.title}</span>
-                <span className="caps flex items-center gap-4 text-[10px] text-mute">
+                <span className="caps flex items-center justify-end gap-4 text-[10px] text-mute">
                   <span className="hidden sm:inline">{r.current && <span className="mr-2 text-gold">●</span>}{r.dates}</span>
                   <motion.span animate={{ rotate: isOpen ? 45 : 0 }} transition={{ duration: DUR.base, ease: EASE }} className="text-lg text-ink">+</motion.span>
                 </span>
@@ -37,13 +37,13 @@ export default function Journey() {
               <AnimatePresence initial={false}>
                 {isOpen && (
                   <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: DUR.slow, ease: EASE }} className="overflow-hidden">
-                    <div className="grid gap-6 pb-10 md:grid-cols-[4rem_1.4fr_1fr] md:gap-8">
+                    <div className="grid gap-6 pb-10 md:grid-cols-[4rem_minmax(0,1.5fr)_minmax(0,1fr)_13rem] md:gap-8">
                       <span />
                       <ul className="space-y-3 text-[15px] leading-relaxed text-ink-2">
                         <li className="caps text-[10px] text-mute md:hidden">{r.title} · {r.dates}</li>
                         {r.points.map((p) => <li key={p} className="flex gap-3"><span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-gold" />{p}</li>)}
                       </ul>
-                      <ul className="flex flex-wrap content-start gap-2">
+                      <ul className="flex flex-wrap content-start gap-2 md:col-span-2">
                         <li className="caps w-full text-[10px] text-mute">{r.place}</li>
                         {r.stack.map((t) => <li key={t} className="caps border border-line px-3 py-1.5 text-[10px] text-ink-2">{t}</li>)}
                       </ul>

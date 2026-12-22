@@ -12,7 +12,8 @@ export default function Privacy() {
         <p>This site uses no cookies, analytics or trackers.</p>
         <p>If you use the contact form, your name, email and message go through <a className="link-u text-ink" href="https://formspree.io/legal/privacy-policy">Formspree</a> to my inbox. I use them only to reply, and never share or sell them.</p>
         <p>Want a message deleted? Email <a className="link-u text-ink" href="mailto:hake.sampat.121@gmail.com">hake.sampat.121@gmail.com</a>.</p>
-        <p className="caps text-[10px] text-mute">Last updated 7 November 2026</p>
+        <p>The games on <Link className="link-u text-ink" href="/games">Honk Arcade</Link> save your progress (levels, stars, best scores) in your own browser using local storage. That data stays on your device; nothing is sent to me, and there are no ads.</p>
+        <p className="caps text-[10px] text-mute">Last updated 22 December 2026</p>
       </div>
     </main>
   );

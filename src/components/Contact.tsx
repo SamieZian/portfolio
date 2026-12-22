@@ -10,8 +10,8 @@ const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 export default function Contact() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
-  const x1 = useTransform(scrollYProgress, [0, 1], ["-18%", "0%"]);
-  const x2 = useTransform(scrollYProgress, [0, 1], ["18%", "0%"]);
+  const x1 = useTransform(scrollYProgress, [0, 1], ["-8%", "0%"]);
+  const x2 = useTransform(scrollYProgress, [0, 1], ["8%", "0%"]);
   const [st, setSt] = useState<Status>({ kind: "idle" });
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [shake, setShake] = useState(0);
@@ -37,24 +37,29 @@ export default function Contact() {
   const field = "w-full border-b border-ink/30 bg-transparent py-3 text-lg text-ink outline-none transition-colors duration-300 focus:border-ink";
 
   return (
-    <section ref={ref} id="contact" className="overflow-hidden px-5 pb-10 pt-28 md:px-24 md:pt-40">
+    <section ref={ref} id="contact" className="overflow-hidden px-5 pb-16 pt-24 md:px-24 md:pb-24 md:pt-32">
       <div className="mx-auto max-w-[1440px]">
         <p className="caps mb-6 text-[10px] text-gold">Contact</p>
         <h2 className="serif uppercase leading-[0.84]">
-          <motion.span style={{ x: x1 }} className="block text-[17vw] md:text-[11vw]">Let&apos;s build</motion.span>
-          <motion.span style={{ x: x2 }} className="block text-right text-[17vw] text-gold md:text-[11vw]">what lasts.</motion.span>
+          <motion.span style={{ x: x1 }} className="block text-[16vw] md:text-[9.5vw] 2xl:text-[8.5rem]">Let&apos;s build</motion.span>
+          <motion.span style={{ x: x2 }} className="block text-right text-[16vw] text-gold md:text-[9.5vw] 2xl:text-[8.5rem]">what lasts.</motion.span>
         </h2>
 
-        <div className="mt-16 grid gap-14 md:grid-cols-2 md:gap-24">
+        <div className="mt-16 grid gap-14 border-t border-ink pt-12 md:grid-cols-2 md:gap-24">
           <div className="space-y-8">
             <p className="max-w-md text-[16px] leading-relaxed text-ink-2">Building something that has to stay up? Tell me about the system, the team or the problem. I read every message.</p>
             <a href={`mailto:${profile.email}`} className="group inline-flex items-center gap-4 rounded-full bg-ink px-7 py-4 text-paper transition-transform duration-300 hover:scale-[1.03] active:scale-95">
               <span className="text-[15px] md:text-lg">{profile.email}</span>
               <span className="transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-45">↗</span>
             </a>
-            <ul className="caps flex flex-wrap gap-6 text-[11px]">
-              {[["LinkedIn", profile.linkedin], ["GitHub", profile.github], ["Instagram", profile.instagram], ["Resume", profile.resume]].map(([l, h]) => (
-                <li key={l}><a href={h} target="_blank" rel="noopener" className="link-u">{l}</a></li>
+            <ul className="border-t border-line">
+              {[["LinkedIn", profile.linkedin, "in/sampatraohake121"], ["GitHub", profile.github, "@SamieZian"], ["Instagram", profile.instagram, "@sampat_hake_"], ["Resume", profile.resume, "PDF"]].map(([l, h, note]) => (
+                <li key={l} className="border-b border-line">
+                  <a href={h} target="_blank" rel="noopener" className="group flex items-baseline justify-between gap-6 py-4">
+                    <span className="serif text-3xl uppercase leading-none transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2">{l}</span>
+                    <span className="caps flex items-center gap-3 text-[10px] text-mute transition-colors group-hover:text-ink">{note}<span className="transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-45">↗</span></span>
+                  </a>
+                </li>
               ))}
             </ul>
           </div>
