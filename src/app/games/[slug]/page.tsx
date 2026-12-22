@@ -6,17 +6,22 @@ import ArcadeNav from "@/components/arcade/ArcadeNav";
 import GamePlayer from "@/components/arcade/GamePlayer";
 import Footer from "@/components/Footer";
 import { games, getGame, img } from "@/data/games";
+import { GAME_SLUGS } from "@/data/slugs";
+import { getPosts } from "@/lib/posts";
+
+// FAQ pairs from the extracted page HTML
+const faqOf = (html: string) => [...html.matchAll(/<summary>(.*?)<\/summary>\s*<p>(.*?)<\/p>/g)].map((m) => ({ q: m[1].replace(/<[^>]+>/g, ""), a: m[2].replace(/<[^>]+>/g, "") }));
 
 export function generateStaticParams() {
+  if (games.map((g) => g.slug).join() !== GAME_SLUGS.join()) throw new Error("GAME_SLUGS in src/data/slugs.ts is out of sync with games.json");
   return games.map((g) => ({ slug: g.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/games/[slug]">): Promise<Metadata> {
   const g = getGame((await params).slug);
   if (!g) return {};
-  const title = `${g.title} · Play free online · Honk Arcade`;
   return {
-    title,
+    title: { absolute: g.metaTitle.replace(/, Play Free Online$/, " · Play Free Online") + " | Honk Arcade" },
     description: g.description,
     alternates: { canonical: `/games/${g.slug}` },
     openGraph: { type: "website", url: `https://sampathake.in/games/${g.slug}`, title: `${g.title}: ${g.tagline}`, description: g.description, siteName: "Sampat Hake", images: [img(g.og)] },
@@ -32,17 +37,43 @@ export default async function GamePage({ params }: PageProps<"/games/[slug]">) {
   const idx = games.indexOf(g);
   const next = games[(idx + 1) % games.length];
   const more = games.filter((x) => x.slug !== g.slug);
+  const url = `https://sampathake.in/games/${g.slug}`;
+  const faq = faqOf(g.sections.find((s) => s.heading === "FAQ")?.html ?? "");
+  const genre = (g.info.find((r) => r.startsWith("Genre:")) ?? "").replace("Genre:", "").trim();
+  const posts = getPosts().filter((p) => p.game === g.slug || p.html.includes(`/games/${g.slug}`)).slice(0, 3);
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "VideoGame",
-    name: g.title,
-    url: `https://sampathake.in/games/${g.slug}`,
-    description: g.description,
-    image: `https://sampathake.in${img(g.og)}`,
-    gamePlatform: ["Web browser", "Android browser", "iOS browser"],
-    applicationCategory: "Game",
-    isAccessibleForFree: true,
-    author: { "@type": "Person", name: "Sampat Hake", url: "https://sampathake.in" },
+    "@graph": [
+      {
+        "@type": "VideoGame",
+        "@id": `${url}#game`,
+        name: g.title,
+        url,
+        description: g.description,
+        image: `https://sampathake.in${img(g.og)}`,
+        screenshot: g.sections.flatMap((s) => [...s.html.matchAll(/src="([^"]+)"/g)].map((m) => `https://sampathake.in${m[1]}`)),
+        genre: genre.split(",").map((x) => x.trim()).filter(Boolean),
+        keywords: g.tags.join(", "),
+        gamePlatform: ["Web browser", "PC", "Android browser", "iOS browser"],
+        playMode: g.info.some((r) => /2 on one keyboard/.test(r)) ? ["SinglePlayer", "MultiPlayer"] : "SinglePlayer",
+        applicationCategory: "GameApplication",
+        operatingSystem: "Any (web browser)",
+        isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "INR", availability: "https://schema.org/InStock" },
+        inLanguage: "en",
+        author: { "@type": "Person", "@id": "https://sampathake.in/#person", name: "Sampat Hake", url: "https://sampathake.in" },
+        publisher: { "@type": "Person", "@id": "https://sampathake.in/#person", name: "Sampat Hake" },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: "https://sampathake.in" },
+          { "@type": "ListItem", position: 2, name: "Honk Arcade", item: "https://sampathake.in/games" },
+          { "@type": "ListItem", position: 3, name: g.title, item: url },
+        ],
+      },
+      ...(faq.length ? [{ "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }] : []),
+    ],
   };
 
   return (
@@ -53,7 +84,8 @@ export default async function GamePage({ params }: PageProps<"/games/[slug]">) {
         <nav aria-label="Breadcrumb" className="caps flex items-center gap-3 text-[10px] text-mute">
           <Link href="/games" className="link-u hover:text-ink">Honk Arcade</Link><span>/</span><span className="text-ink-2">{g.title}</span>
         </nav>
-        <div className="mb-10 mt-6 flex flex-wrap items-end justify-between gap-6">
+        <p className="caps mt-6 text-[10px] text-gold">Free {genre} game · play online, no download</p>
+        <div className="mb-10 mt-3 flex flex-wrap items-end justify-between gap-6">
           <h1 className="serif arcade-rise text-[17vw] uppercase leading-[0.84] md:text-[8vw]">{g.title}</h1>
           <p className="flex max-w-sm items-start gap-3 text-[15px] leading-relaxed text-ink-2">
             <span aria-hidden className="mt-2 h-2 w-2 shrink-0 rounded-full" style={{ background: g.color }} />{g.tagline}
@@ -86,6 +118,20 @@ export default async function GamePage({ params }: PageProps<"/games/[slug]">) {
                 <div className="flex justify-between gap-6 border-b border-line py-3"><dt className="text-mute">Made by</dt><dd><Link href="/" className="link-u text-ink-2">Sampat Hake</Link></dd></div>
               </dl>
             </div>
+            {posts.length > 0 && (
+              <div>
+                <h3 className="caps border-b border-ink pb-3 text-[10px] text-ink">From the blog</h3>
+                <ul>
+                  {posts.map((p) => (
+                    <li key={p.slug} className="border-b border-line">
+                      <Link href={`/blog/${p.slug}`} className="group block py-3 text-[14px] leading-snug text-ink-2 transition-colors hover:text-ink">
+                        {p.title} <span className="text-gold transition-transform group-hover:translate-x-1">→</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div>
               <h3 className="caps border-b border-ink pb-3 text-[10px] text-ink">More games</h3>
               <ul>

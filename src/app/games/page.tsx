@@ -6,7 +6,7 @@ import { Marquee, Pillars, Trophies } from "@/components/arcade/ArcadeExtras";
 import Footer from "@/components/Footer";
 import { games } from "@/data/games";
 
-const title = "Honk Arcade · Free funny browser games by Sampat Hake";
+const title = { absolute: "Free Funny Browser Games · Play Online, No Download | Honk Arcade" };
 const description = "Honk Arcade is Sampat Hake's side project: free, funny browser games you can play instantly on PC or phone. Rage platformers, bumper car battles, 2 player sumo and physics chaos. No download, no sign-up.";
 
 export const metadata: Metadata = {
@@ -20,9 +20,15 @@ export const metadata: Metadata = {
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "ItemList",
-  name: "Honk Arcade games",
-  itemListElement: games.map((g, i) => ({ "@type": "ListItem", position: i + 1, url: `https://sampathake.in/games/${g.slug}`, name: g.title })),
+  "@type": "CollectionPage",
+  name: "Honk Arcade: free funny browser games",
+  url: "https://sampathake.in/games",
+  description,
+  author: { "@type": "Person", "@id": "https://sampathake.in/#person", name: "Sampat Hake" },
+  mainEntity: {
+    "@type": "ItemList",
+    itemListElement: games.map((g, i) => ({ "@type": "ListItem", position: i + 1, url: `https://sampathake.in/games/${g.slug}`, name: g.title, image: `https://sampathake.in/games/img/${g.card}` })),
+  },
 };
 
 export default function Games() {

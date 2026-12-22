@@ -58,6 +58,9 @@ export default function Nav() {
                   Games<span aria-hidden className="absolute -right-3 top-0.5 h-1.5 w-1.5 rounded-full bg-gold" />
                 </Link>
               </li>
+              <li>
+                <Link href="/blog" className="caps text-[11px] text-ink-2 transition-colors duration-300 hover:text-ink">Blog</Link>
+              </li>
             </ul>
             <div className="flex items-center justify-end gap-6">
               <a href={profile.resume} target="_blank" rel="noopener" className="caps link-u hidden text-[11px] text-ink-2 hover:text-ink sm:inline">Resume</a>
@@ -90,6 +93,9 @@ export default function Nav() {
                 <motion.div initial={{ y: "100%" }} animate={{ y: 0, transition: { duration: 0.6, ease: EASE, delay: 0.15 + LINKS.length * stagger(LINKS.length, 0.4, 0.06) } }}>
                   <Link href="/games" onClick={() => { setOpen(false); document.documentElement.style.overflow = ""; }} className="serif flex w-full items-baseline gap-4 text-6xl uppercase">
                     <span className="caps text-[11px] text-gold">0{LINKS.length + 1}</span>Games
+                  </Link>
+                  <Link href="/blog" onClick={() => { setOpen(false); document.documentElement.style.overflow = ""; }} className="serif flex w-full items-baseline gap-4 text-6xl uppercase">
+                    <span className="caps text-[11px] text-gold">0{LINKS.length + 2}</span>Blog
                   </Link>
                 </motion.div>
               </li>

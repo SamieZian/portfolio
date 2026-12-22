@@ -21,6 +21,7 @@ export default function Footer() {
         <span>Bangalore · <Clock /></span>
         <span className="flex gap-6">
           <Link href="/games" className="link-u">Honk Arcade</Link>
+          <Link href="/blog" className="link-u">Blog</Link>
           <Link href="/privacy" className="link-u">Privacy</Link>
           <button onClick={() => (document.getElementById("work") ? scrollToId("work") : scrollToTop())} className="caps link-u">Back to top</button>
         </span>

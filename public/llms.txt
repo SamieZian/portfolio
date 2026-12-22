@@ -1,0 +1,24 @@
+# Sampat Hake
+
+> Personal site of Sampat Hake, a backend and AI engineer in Bangalore, India (SDE 2, Backend at Kotak Mahindra Bank; previously founding engineer at Clientell AI). The site also hosts Honk Arcade, his side project of free, funny browser games that need no download.
+
+## Portfolio
+- [Home](https://sampathake.in/): work history told as a scroll story (Guavus, Cogno AI, WizCommerce, Clientell AI, Kotak Mahindra Bank), skills, contact
+- [Resume (PDF)](https://sampathake.in/Sampat_Hake_Resume.pdf)
+
+## Honk Arcade: free browser games
+- [All games](https://sampathake.in/games): free funny browser games for PC and phone, no download, no sign-up, no ads
+- [Trust Issues](https://sampathake.in/games/trust-issues): troll platformer like Level Devil; every death leaves a solid body you use to solve the level
+- [Honk Royale](https://sampathake.in/games/honk-royale): bumper car battle royale, 8 cars on a shrinking roundabout
+- [Sneeze Sumo](https://sampathake.in/games/sneeze-sumo): 2 player sumo game on one keyboard, push by sneezing
+- [Wobble Waiter](https://sampathake.in/games/wobble-waiter): physics balance game, carry a tower of food without dropping it
+- [Honk City](https://sampathake.in/games/honk-city): 3D open city auto rickshaw (tuk tuk) taxi game
+- [Rickshaw Rampage](https://sampathake.in/games/rickshaw-rampage): auto rickshaw physics driving game, 30 levels, keep scared passengers calm
+
+## Blog
+- [Games like Level Devil](https://sampathake.in/blog/games-like-level-devil)
+- [Auto rickshaw games you can play online](https://sampathake.in/blog/auto-rickshaw-game-online)
+- [2 player sumo game on one keyboard](https://sampathake.in/blog/two-player-sumo-game-one-keyboard)
+- [Devlog: a platformer where your dead bodies are the puzzle](https://sampathake.in/blog/trust-issues-devlog-dead-bodies-puzzle)
+- [Lessons from an MCP connector platform for 1,000+ organizations](https://sampathake.in/blog/mcp-connector-platform-lessons)
+- [How an LLM router cut context per query by about 95%](https://sampathake.in/blog/llm-router-less-context)

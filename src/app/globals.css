@@ -101,3 +101,26 @@ body {
   .arcade-prose kbd { border-bottom: 0 !important; padding-bottom: 0 !important; }
 }
 @media (prefers-reduced-motion: reduce) { .arcade-marquee, .arcade-rise { animation: none; } }
+
+/* ---------- Blog post body ---------- */
+.post-prose { color: #3b2c22; font-size: 17px; line-height: 1.8; }
+.post-prose > * + * { margin-top: 1.25rem; }
+.post-prose h2 {
+  font-family: var(--font-serif), Georgia, serif; font-weight: 400; text-transform: uppercase; color: #1e1611;
+  font-size: clamp(2.1rem, 4vw, 3.1rem); line-height: 0.95; margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(30, 22, 17, 0.14);
+}
+.post-prose h3 { font-weight: 600; color: #1e1611; font-size: 19px; margin-top: 2.25rem; }
+.post-prose strong { color: #1e1611; font-weight: 600; }
+.post-prose a { color: #1e1611; text-decoration: underline; text-decoration-color: #b8893b; text-decoration-thickness: 1.5px; text-underline-offset: 3px; transition: color 0.3s; }
+.post-prose a:hover { color: #b8893b; }
+.post-prose ul, .post-prose ol { display: grid; gap: 0.6rem; padding-left: 0; }
+.post-prose ul > li { position: relative; padding-left: 1.4rem; }
+.post-prose ul > li::before { content: ""; position: absolute; left: 0; top: 0.78em; width: 6px; height: 6px; border-radius: 9999px; background: #b8893b; }
+.post-prose ol { counter-reset: n; }
+.post-prose ol > li { counter-increment: n; position: relative; padding-left: 2.2rem; }
+.post-prose ol > li::before { content: counter(n, decimal-leading-zero); position: absolute; left: 0; top: 0.35em; font-family: var(--font-geist-mono), monospace; font-size: 11px; color: #b8893b; letter-spacing: 0.08em; }
+.post-prose code { font-family: var(--font-geist-mono), monospace; font-size: 0.86em; background: #e6dccb; padding: 0.1em 0.4em; border-radius: 4px; color: #1e1611; }
+.post-prose table { width: 100%; border-collapse: collapse; font-size: 15px; display: block; overflow-x: auto; }
+.post-prose th { text-align: left; font-family: var(--font-geist-mono), monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #85745f; font-weight: 400; border-bottom: 1px solid #1e1611; padding: 0.7rem 1.2rem 0.7rem 0; }
+.post-prose td { border-bottom: 1px solid rgba(30, 22, 17, 0.14); padding: 0.8rem 1.2rem 0.8rem 0; vertical-align: top; }
+.post-prose blockquote { border-left: 2px solid #b8893b; padding-left: 1.2rem; font-style: italic; }
