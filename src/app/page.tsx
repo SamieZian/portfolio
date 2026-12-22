@@ -5,6 +5,7 @@ import Numbers from "@/components/Numbers";
 import Journey from "@/components/Journey";
 import Tagline from "@/components/Tagline";
 import About from "@/components/About";
+import ArcadeTeaser from "@/components/ArcadeTeaser";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 
@@ -19,6 +20,7 @@ export default function Home() {
         <Journey />
         <Tagline />
         <About />
+        <ArcadeTeaser />
         <Contact />
       </main>
       <Footer />

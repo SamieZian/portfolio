@@ -1,0 +1,308 @@
+[
+ {
+  "slug": "trust-issues",
+  "filters": [
+   "rage",
+   "physics"
+  ],
+  "color": "#ff4d8d",
+  "card": "ti-card.jpg",
+  "blurb": "Troll platformer. Your dead bodies are the solution.",
+  "tags": [
+   "Rage",
+   "Platformer",
+   "Puzzle"
+  ],
+  "badge": "🔥 HOT",
+  "featBadge": "🔥 Rage game",
+  "featLine": "Every death leaves a body. Bodies are solid.",
+  "title": "Trust Issues",
+  "metaTitle": "Trust Issues: Troll Platformer Rage Game, Play Free Online",
+  "description": "Play Trust Issues free in your browser. A troll platformer rage game like Level Devil, with a twist: every death leaves a body, and bodies are solid. Use your corpses to cross spikes and hold buttons. 15 levels, works on mobile.",
+  "tagline": "The troll platformer where your dead bodies are the solution.",
+  "hero": "ti-hero.jpg",
+  "og": "og-trust-issues.jpg",
+  "bar": "Free · No download · Works on mobile",
+  "sections": [
+   {
+    "heading": "About the game",
+    "html": "<p>Trust Issues is a free troll platformer you play in your browser. The goal is simple: walk to the exit door. The level has other plans. Floors drop out from under you, spikes pop up, ceilings slam down and the door runs away when you get close.</p> <p>Here is the twist: <b>every time you die, your body stays behind, and bodies are solid.</b> A spike pit too wide to jump? Fall in it a couple of times and walk across on yourself. A button that only works while you stand on it? Leave your body on it. A wall too high? Your body is a step stool. Dying is not failing here. It is the plan.</p> <p>A big death counter is always on screen and the level trash-talks you as you go, which makes it great fun to stream or to play with friends watching.</p> <div class=\"shots\"> <img src=\"/games/img/ti-shot2.jpg\" width=\"1200\" height=\"675\" alt=\"A level with two exit doors, one of them fake\" loading=\"lazy\"> <img src=\"/games/img/ti-shot3.jpg\" width=\"1200\" height=\"675\" alt=\"Trust Issues title screen\" loading=\"lazy\"> </div>"
+   },
+   {
+    "heading": "How to play",
+    "html": "<div class=\"keys\"> <kbd>← →</kbd><span>Move (or A and D). On a phone, use the arrow buttons.</span> <kbd>Space</kbd><span>Jump (or W or the up arrow). Hold it longer to jump higher.</span> <kbd>R</kbd><span>Restart the attempt.</span> <kbd>C</kbd><span>Clear all your bodies if they get in the way.</span> <kbd>Esc</kbd><span>Pause, sound and music settings.</span> </div>"
+   },
+   {
+    "heading": "Worlds",
+    "html": "<p><b>Don't Trust It</b> (levels 1 to 5): falling floors, surprise spikes, crushers and a door with commitment issues.<br> <b>Bodies Are Tools</b> (levels 6 to 10): bridges, buttons and step stools made of you.<br> <b>Trust No One</b> (levels 11 to 15): crumbling floors, fake exits, elevators and everything at once.</p>"
+   },
+   {
+    "heading": "Tips",
+    "html": "<ul> <li>Traps always happen the same way. Your second try is pure knowledge.</li> <li>If something looks impossible, ask: where would a body help?</li> <li>Stop just before a crusher. Let it fall, wait, then go.</li> <li>Your best run for each level is saved, so come back and beat your death count.</li> </ul>"
+   },
+   {
+    "heading": "FAQ",
+    "html": "<details><summary>Is Trust Issues like Level Devil?</summary><p>It is a troll platformer in the same family, with surprise traps and instant restarts. The twist is that your dead bodies stay in the level and are solid, so dying is how you solve it.</p></details> <details><summary>Is it free?</summary><p>Yes. It is free to play in your browser with nothing to download.</p></details> <details><summary>Can I play it on my phone?</summary><p>Yes. On phones and tablets you get on-screen left, right and jump buttons.</p></details> <details><summary>Is my progress saved?</summary><p>Yes. Unlocked levels and your best death count per level are saved in this browser.</p></details>"
+   }
+  ],
+  "info": [
+   "Genre: troll platformer, puzzle",
+   "Levels: 15 in 3 worlds",
+   "Devices: PC, phone, tablet",
+   "Price: free"
+  ]
+ },
+ {
+  "slug": "honk-royale",
+  "filters": [
+   "party",
+   "driving",
+   "physics"
+  ],
+  "color": "#3df5ff",
+  "card": "hr-card.jpg",
+  "blurb": "Bumper-car battle royale on a shrinking roundabout.",
+  "tags": [
+   "Battle",
+   "Driving",
+   "vs Bots"
+  ],
+  "badge": "NEW",
+  "featBadge": "NEW",
+  "featLine": "8 bumper cars. Last car honking wins.",
+  "title": "Honk Royale",
+  "metaTitle": "Honk Royale: Bumper Car Battle Royale Game, Play Free Online",
+  "description": "Play Honk Royale free in your browser. A bumper car battle royale: 8 cars on a shrinking roundabout, honk blasts, power-ups, last car standing wins. No download.",
+  "tagline": "8 bumper cars. 1 shrinking roundabout. Last car honking wins.",
+  "hero": "hr-hero.jpg",
+  "og": "og-honk-royale.jpg",
+  "bar": "Free · No download · PC, phone, tablet",
+  "sections": [
+   {
+    "heading": "About the game",
+    "html": "<p>Honk Royale is a free bumper car battle royale you play right in your browser. Eight cars spawn on a floating roundabout. Ram your rivals, blast them with your horn and push them off the edge. The arena shrinks every second, so nobody can hide for long.</p><p>Grab power-ups as they appear: <b>Turbo</b> for a burst of speed, <b>Chonk</b> to become a heavy, hard to push car, and <b>Mega Honk</b> for a horn blast that clears the area. The last car on the platform wins a crown.</p> <div class=\"shots\"> <img src=\"/games/img/hr-shot2.jpg\" width=\"1200\" height=\"675\" alt=\"Honk Royale title screen\" loading=\"lazy\"><img src=\"/games/img/hr-card.jpg\" width=\"1200\" height=\"675\" alt=\"Bumper cars bonking on the roundabout\" loading=\"lazy\"> </div>"
+   },
+   {
+    "heading": "How to play",
+    "html": "<div class=\"keys\"> <kbd>W A S D</kbd><span>Drive and steer (arrow keys work too). On a phone, use the stick.</span><kbd>Space</kbd><span>HONK blast: pushes nearby cars away. Recharges in a few seconds.</span><kbd>Esc</kbd><span>Pause.</span> </div>"
+   },
+   {
+    "heading": "Tips",
+    "html": "<ul><li>Hit cars from the side when they are near the edge, aiming outward.</li><li>Save your honk for when someone rams you near the edge.</li><li>Chonk makes you hard to push. Use it to bully the middle.</li><li>Stay away from the striped edge when the arena gets small.</li></ul>"
+   },
+   {
+    "heading": "FAQ",
+    "html": "<details><summary>Is Honk Royale multiplayer?</summary><p>You play against 7 computer cars, so there is no waiting for a lobby. Online play may come later.</p></details><details><summary>Is it free?</summary><p>Yes. It is free to play in your browser with nothing to download.</p></details><details><summary>Can I play on my phone?</summary><p>Yes. Phones get an on-screen stick and a HONK button.</p></details>"
+   }
+  ],
+  "info": [
+   "Genre: battle royale, driving",
+   "Players: 1 vs 7 bots",
+   "Round length: about 1 minute",
+   "Devices: PC, phone, tablet",
+   "Price: free"
+  ]
+ },
+ {
+  "slug": "sneeze-sumo",
+  "filters": [
+   "party",
+   "physics"
+  ],
+  "color": "#7cff6b",
+  "card": "ss-card.jpg",
+  "blurb": "Charge a sneeze, blast your rival out of the ring.",
+  "tags": [
+   "2 Player",
+   "Versus",
+   "Physics"
+  ],
+  "badge": "2P",
+  "featBadge": "2 PLAYER",
+  "featLine": "Push your rival out of the ring. With your nose.",
+  "title": "Sneeze Sumo",
+  "metaTitle": "Sneeze Sumo: 2 Player Sumo Game, Play Free Online",
+  "description": "Play Sneeze Sumo free: a funny 2 player sumo game on one keyboard, or play vs the CPU. Charge a sneeze and blast your rival out of the ring. No download.",
+  "tagline": "Push your rival out of the ring. With your nose.",
+  "hero": "ss-hero.jpg",
+  "og": "og-sneeze-sumo.jpg",
+  "bar": "Free · No download · PC, phone, tablet",
+  "sections": [
+   {
+    "heading": "About the game",
+    "html": "<p>Sneeze Sumo is a free sumo game where you can only push by sneezing. Hold your sneeze button to charge it up (ah... ah... AHH...) and let go to blast your opponent across the ring. But careful: every sneeze also knocks you backward.</p><p>Play against the CPU on Easy, Normal or Hard, or grab a friend and play <b>2 players on one keyboard</b>. Flowers drift down from above: grab one for a MEGA sneeze. First to win 3 rounds is the champion.</p> <div class=\"shots\"> <img src=\"/games/img/ss-shot2.jpg\" width=\"1200\" height=\"675\" alt=\"Sneeze Sumo title screen\" loading=\"lazy\"><img src=\"/games/img/ss-card.jpg\" width=\"1200\" height=\"675\" alt=\"A sumo wrestler sneezing at his rival\" loading=\"lazy\"> </div>"
+   },
+   {
+    "heading": "How to play",
+    "html": "<div class=\"keys\"> <kbd>A D</kbd><span>Player 1 shuffle left and right</span><kbd>W</kbd><span>Player 1 hop (dodge a sneeze!)</span><kbd>Hold S</kbd><span>Player 1 charge a sneeze, let go to blast</span><kbd>← → ↑ ↓</kbd><span>Player 2: arrows to move and hop, hold ↓ to sneeze</span><kbd>Esc</kbd><span>Pause</span> </div>"
+   },
+   {
+    "heading": "Tips",
+    "html": "<ul><li>A full charge goes far, but you cannot hold a sneeze forever.</li><li>Hop over a big sneeze, then counter while they recoil.</li><li>Never sneeze with your back to the edge: the recoil pushes you out.</li><li>Grab the flowers for a MEGA sneeze.</li></ul>"
+   },
+   {
+    "heading": "FAQ",
+    "html": "<details><summary>Can two people play on one computer?</summary><p>Yes. Player 1 uses A, D, W and S. Player 2 uses the arrow keys.</p></details><details><summary>Is it free?</summary><p>Yes. It is free to play in your browser with nothing to download.</p></details><details><summary>Can I play on my phone?</summary><p>Yes, against the CPU, with an on-screen stick plus ACHOO and HOP buttons.</p></details>"
+   }
+  ],
+  "info": [
+   "Genre: fighting, party",
+   "Players: 1 vs CPU, or 2 on one keyboard",
+   "Match: first to 3 rounds",
+   "Devices: PC, phone, tablet",
+   "Price: free"
+  ]
+ },
+ {
+  "slug": "wobble-waiter",
+  "filters": [
+   "physics",
+   "rage"
+  ],
+  "color": "#ffd23f",
+  "card": "ww-card.jpg",
+  "blurb": "Balance a tower of food through a restaurant that hates you.",
+  "tags": [
+   "Physics",
+   "Balance",
+   "Skill"
+  ],
+  "badge": "NEW",
+  "featBadge": "NEW",
+  "featLine": "Deliver the order. Do not drop the cake.",
+  "title": "Wobble Waiter",
+  "metaTitle": "Wobble Waiter: Physics Balance Game, Play Free Online",
+  "description": "Play Wobble Waiter free: carry a wobbly stack of food through a chaotic restaurant without dropping it. Physics balance game with 8 levels. No download.",
+  "tagline": "Carry the order to the table. Do NOT drop the food.",
+  "hero": "ww-hero.jpg",
+  "og": "og-wobble-waiter.jpg",
+  "bar": "Free · No download · PC, phone, tablet",
+  "sections": [
+   {
+    "heading": "About the game",
+    "html": "<p>Wobble Waiter is a free physics game about the hardest job in the world: carrying food. Your tray is piled with plates, burgers, pancakes, cakes and very tippy glasses, and every step makes the stack wobble.</p><p>Tilt the tray to keep the stack balanced while you walk through the restaurant. Watch out for wet floors, kitchen doors, low lamps, a cat that wants to trip you and pigeons that fly straight at your order. Stop at the table to serve and earn up to 3 stars.</p> <div class=\"shots\"> <img src=\"/games/img/ww-shot2.jpg\" width=\"1200\" height=\"675\" alt=\"Wobble Waiter title screen\" loading=\"lazy\"><img src=\"/games/img/ww-card.jpg\" width=\"1200\" height=\"675\" alt=\"The waiter balancing a stack of food\" loading=\"lazy\"> </div>"
+   },
+   {
+    "heading": "How to play",
+    "html": "<div class=\"keys\"> <kbd>A D</kbd><span>Walk (arrow keys work too)</span><kbd>Mouse</kbd><span>Move the mouse left and right to tilt the tray (or use Q and E)</span><kbd>Space</kbd><span>Jump over the cat (careful, the food jumps too)</span><kbd>S</kbd><span>Duck under lamps and pigeons</span><kbd>R</kbd><span>Restart the level</span> </div>"
+   },
+   {
+    "heading": "Tips",
+    "html": "<ul><li>Start and stop gently: sudden moves make the stack slide.</li><li>Tilt the tray toward the side the stack is falling away from.</li><li>Duck early for lamps. Tall stacks hit them first.</li><li>Wait for the green light before walking through kitchen doors.</li></ul>"
+   },
+   {
+    "heading": "FAQ",
+    "html": "<details><summary>Is Wobble Waiter free?</summary><p>Yes. It is free to play in your browser with nothing to download.</p></details><details><summary>How do I get 3 stars?</summary><p>Serve the order with every item still on the tray.</p></details><details><summary>Can I play on my phone?</summary><p>Yes. Use the stick to walk and the ↺ ↻ buttons to tilt the tray.</p></details>"
+   }
+  ],
+  "info": [
+   "Genre: physics, balance",
+   "Levels: 8",
+   "Stars: up to 3 per level",
+   "Devices: PC, phone, tablet",
+   "Price: free"
+  ]
+ },
+ {
+  "slug": "honk-city",
+  "filters": [
+   "driving",
+   "3d"
+  ],
+  "color": "#9b5cff",
+  "card": "hc-card.jpg",
+  "blurb": "Open-city tuk-tuk taxi. Drift, jump, honk, earn.",
+  "tags": [
+   "3D",
+   "Driving",
+   "Open city"
+  ],
+  "badge": "3D",
+  "title": "Honk City",
+  "metaTitle": "Honk City: 3D Open City Tuk-Tuk Taxi Game, Play Free in Browser",
+  "description": "Play Honk City free online. Drive a 3D auto rickshaw taxi around a tiny open city, pick up picky passengers, drift, jump ramps and smash cones for cash. No download, runs in your browser.",
+  "tagline": "A tiny 3D city. One tuk-tuk taxi. Zero chill.",
+  "hero": "hc-hero.jpg",
+  "og": "og-honk-city.jpg",
+  "bar": "Free · No download · Best on PC and laptop",
+  "sections": [
+   {
+    "heading": "About the game",
+    "html": "<p>Honk City is a free 3D driving game that runs right in your browser. You drive an auto rickshaw taxi around a small open city full of wobbly bean people. Find a waving passenger, take them where they want to go, and get paid. You have one 4 minute shift to earn as much cash as you can.</p> <p>Every passenger is different. <b>Nervous</b> riders hate jumps and bumps. <b>Thrill seekers</b> tip you for speed, drifts and big air. People <b>in a hurry</b> want you there fast. <b>Tourists</b> want a calm ride. Watch their mood bar: if it hits zero, they jump out mid-ride.</p> <p>The city is your playground. Hit the stunt park ramps, drift around corners, knock over cones, bins and fruit stalls to build a chaos combo, and honk at people to make them dive out of the way. No guns, no police, just very loud honking.</p> <div class=\"shots\"> <img src=\"/games/img/hc-shot3.jpg\" width=\"1200\" height=\"675\" alt=\"The green and yellow auto rickshaw taxi in Honk City\" loading=\"lazy\"> <img src=\"/games/img/hc-shot2.jpg\" width=\"1200\" height=\"675\" alt=\"Top view of the Honk City streets, plaza and fountain\" loading=\"lazy\"> </div>"
+   },
+   {
+    "heading": "How to play",
+    "html": "<div class=\"keys\"> <kbd>W A S D</kbd><span>Drive and steer (arrow keys work too).</span> <kbd>Space</kbd><span>Handbrake drift. Drift for bonus cash.</span> <kbd>Shift</kbd><span>Boost. It refills on its own.</span> <kbd>H</kbd><span>HONK. People dive out of your way.</span> <kbd>R</kbd><span>Flip the tuk-tuk back onto its wheels.</span> <kbd>C</kbd><span>Change camera. Drag the mouse to look around.</span> </div>"
+   },
+   {
+    "heading": "Ways to earn",
+    "html": "<ul> <li>Fares: longer trips pay more, and fast trips get a time bonus.</li> <li>Happy riders tip. Match your driving to the passenger.</li> <li>Chaos combo: smash props one after another for a cash multiplier.</li> <li>BIG AIR and DRIFT bonuses for showing off.</li> <li>Bumping into people costs a small \"oops\" fee. Honk first!</li> </ul> <p>Spend your cash in the <b>Garage</b> on new paint jobs. Your best shift is saved on this device. Prefer no clock? Pick <b>Free Roam</b> and just explore.</p>"
+   },
+   {
+    "heading": "FAQ",
+    "html": "<details><summary>Is Honk City free?</summary><p>Yes. It is free to play in your browser with nothing to download.</p></details> <details><summary>Is Honk City like GTA?</summary><p>It is a small open city you can drive around freely, but it is a family friendly comedy taxi game. There are no guns, no police and no violence.</p></details> <details><summary>Does it work on a phone?</summary><p>It is made for computers with a keyboard. Phones and tablets get on-screen buttons, but a newer device works best.</p></details> <details><summary>Why did my passenger jump out?</summary><p>Their mood dropped to zero. Nervous riders get upset by jumps and crashes, people in a hurry get upset when you are slow.</p></details>"
+   }
+  ],
+  "info": [
+   "Genre: driving, open city",
+   "Modes: 4 minute shift, free roam",
+   "Passenger types: 4",
+   "Paint jobs: 5",
+   "Devices: PC, laptop (touch supported)",
+   "Price: free"
+  ]
+ },
+ {
+  "slug": "rickshaw-rampage",
+  "filters": [
+   "driving",
+   "physics"
+  ],
+  "color": "#ff8a3d",
+  "card": "rr-card.jpg",
+  "blurb": "Get every terrified passenger home in one piece.",
+  "tags": [
+   "Driving",
+   "Physics",
+   "30 levels"
+  ],
+  "badge": null,
+  "title": "Rickshaw Rampage",
+  "metaTitle": "Rickshaw Rampage: Tuk-Tuk & Auto Rickshaw Driving Game, Play Free",
+  "description": "Play Rickshaw Rampage free online. A tuk-tuk and auto rickshaw physics driving game with 30 levels: potholes, cows, seesaws and monsoon roads. Get every passenger home. No download, works on mobile.",
+  "tagline": "The tuk-tuk driving game where the road is chaos and every passenger counts.",
+  "hero": "rr-hero.jpg",
+  "og": "og-rickshaw.jpg",
+  "bar": "Free · No download · Works on mobile",
+  "sections": [
+   {
+    "heading": "About the game",
+    "html": "<p>Rickshaw Rampage is a free physics driving game inspired by the busy streets of India and South Asia. You drive a small, wobbly auto rickshaw (a tuk-tuk, if that is what you call it) with passengers in the back. Potholes shake them, speed breakers throw them up, cows block the road, seesaws tip, bridges break behind you and the monsoon makes everything slippery. Your job is simple: get everyone home.</p> <p>Every passenger has a face and a <b>fear meter</b>. Bumps, big air and wild tilting scare them. Smooth driving calms them down. Push them too far and they leap out screaming, in slow motion, as a flailing ragdoll.</p> <p>And the road is not on your side. Bridges crumble behind you, palm trees drop coconuts on your roof, cows walk out of nowhere (honk at them!) and at least one finish line is a lie. The good news: the road always tricks you the same way, so your second try is pure skill.</p> <div class=\"shots\"> <img src=\"/games/img/rr-shot2.jpg\" width=\"1200\" height=\"675\" alt=\"Passengers panic as the tuk-tuk flies over a gap\" loading=\"lazy\"> <img src=\"/games/img/rr-shot3.jpg\" width=\"1200\" height=\"675\" alt=\"The tuk-tuk drives through the monsoon level in the rain\" loading=\"lazy\"> </div>"
+   },
+   {
+    "heading": "How to play",
+    "html": "<div class=\"keys\"> <kbd>→</kbd><span>Gas (or D). On a phone, press the green GAS button.</span> <kbd>←</kbd><span>Brake and reverse (or A). On a phone, press the red BRAKE button.</span> <kbd>↑ / ↓</kbd><span>Lean back or forward. In the air, gas tilts back and brake tilts forward.</span> <kbd>Space</kbd><span>HONK. Moves cows out of the road. Also very satisfying.</span> <kbd>R</kbd><span>Restart the level.</span> </div>"
+   },
+   {
+    "heading": "Worlds and levels",
+    "html": "<p><b>Gully Lanes</b> (levels 1 to 10): city streets, potholes, speed breakers, cows and your first jumps.<br> <b>Ghat Roads</b> (levels 11 to 20): steep hills, broken bridges, big valley jumps and an uncle riding on the roof. Unlocks at 12 stars.<br> <b>Monsoon Madness</b> (levels 21 to 30): wet roads, strong wind and everything at once. Unlocks at 30 stars.</p> <p>There is also a <b>Daily Ride</b>: a new road every day, the same for everyone. Finish it and share your time to challenge friends. Every level also saves a <b>ghost</b> of your best run, so you can race yourself.</p>"
+   },
+   {
+    "heading": "Tips for 3 stars",
+    "html": "<ul> <li>Watch the faces at the top of the screen. Red ring means someone is about to jump.</li> <li>Ease off the gas just before potholes and speed breakers.</li> <li>For jumps, build speed early, then keep the rickshaw flat in the air. A flat landing calms everyone down (\"SMOOTH!\").</li> <li>Crumbling roads only fall after you touch them. Do not stop on them.</li> <li>On seesaws, slow down at the middle and let the plank tip.</li> <li>On wet roads, use small taps of gas instead of holding it.</li> </ul>"
+   },
+   {
+    "heading": "FAQ",
+    "html": "<details><summary>Is Rickshaw Rampage free?</summary><p>Yes. It is completely free to play in your browser. There is nothing to download or install.</p></details> <details><summary>Can I play the rickshaw game on my phone?</summary><p>Yes. On phones you get big GAS and BRAKE buttons on the screen. It works on Android and iPhone browsers.</p></details> <details><summary>How do I get 3 stars?</summary><p>Finish the level, do not lose any passenger, and beat the time shown at the top of the screen.</p></details> <details><summary>Is my progress saved?</summary><p>Yes. Stars, unlocked levels and rickshaw skins are saved in your browser on this device.</p></details> <details><summary>Why did my passengers jump out?</summary><p>They got too scared. Every bump, jump and tilt fills their fear ring. Drive smoothly for a few seconds and they calm down.</p></details>"
+   }
+  ],
+  "info": [
+   "Genre: driving, physics",
+   "Levels: 30 + daily ride",
+   "Rickshaw skins: 5",
+   "Awards: 14",
+   "Devices: phone, tablet, PC",
+   "Price: free"
+  ]
+ }
+]

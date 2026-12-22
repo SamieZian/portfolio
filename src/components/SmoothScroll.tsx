@@ -23,3 +23,9 @@ export function scrollToId(id: string) {
   if (lenis) lenis.scrollTo(el, { offset: -40 });
   else el.scrollIntoView({ behavior: "smooth" });
 }
+
+export function scrollToTop() {
+  const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
+  if (lenis) lenis.scrollTo(0);
+  else window.scrollTo({ top: 0, behavior: "smooth" });
+}

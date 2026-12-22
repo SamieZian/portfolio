@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { profile } from "@/data/profile";
-import { scrollToId } from "./SmoothScroll";
+import { scrollToId, scrollToTop } from "./SmoothScroll";
 
 function Clock() {
   const [t, setT] = useState("");
@@ -20,8 +20,9 @@ export default function Footer() {
         <span>© 2026 {profile.name}</span>
         <span>Bangalore · <Clock /></span>
         <span className="flex gap-6">
+          <Link href="/games" className="link-u">Honk Arcade</Link>
           <Link href="/privacy" className="link-u">Privacy</Link>
-          <button onClick={() => scrollToId("work")} className="caps link-u">Back to top</button>
+          <button onClick={() => (document.getElementById("work") ? scrollToId("work") : scrollToTop())} className="caps link-u">Back to top</button>
         </span>
       </div>
       <div aria-hidden className="serif pointer-events-none mt-6 select-none whitespace-nowrap text-center text-[19vw] leading-[0.8] tracking-[-0.02em] text-ink">

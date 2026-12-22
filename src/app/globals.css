@@ -55,3 +55,49 @@ body {
   .grain { animation: none !important; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
+
+/* ---------- Honk Arcade (side project, /games) ---------- */
+.arcade-marquee { animation: arcade-marquee 38s linear infinite; }
+@keyframes arcade-marquee { to { transform: translateX(-50%); } }
+.arcade-rise { animation: arcade-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes arcade-rise { from { opacity: 0; transform: translateY(40px); } }
+
+.arcade-prose { color: #3b2c22; font-size: 16px; line-height: 1.75; }
+.arcade-prose section + section { margin-top: 4.5rem; }
+.arcade-prose h2 {
+  font-family: var(--font-serif), Georgia, serif; font-weight: 400; text-transform: uppercase; color: #1e1611;
+  font-size: clamp(2.5rem, 5vw, 4rem); line-height: 0.9; margin-bottom: 1.75rem;
+  display: flex; align-items: baseline; gap: 1rem;
+}
+.arcade-prose h2 .caps { font-size: 10px; color: #b8893b; letter-spacing: 0.16em; }
+.arcade-prose p + p { margin-top: 1.1rem; }
+.arcade-prose b { color: #1e1611; font-weight: 600; }
+.arcade-prose a { color: #1e1611; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; }
+.arcade-prose ul { display: grid; gap: 0.7rem; }
+.arcade-prose li { position: relative; padding-left: 1.4rem; }
+.arcade-prose li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 6px; height: 6px; border-radius: 9999px; background: #b8893b; }
+.arcade-prose .shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 2rem; }
+.arcade-prose .shots img { width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px rgba(30, 22, 17, 0.1), 0 24px 40px -28px rgba(30, 22, 17, 0.6); }
+.arcade-prose .keys { display: grid; grid-template-columns: max-content 1fr; border-top: 1px solid #1e1611; }
+.arcade-prose .keys > * { border-bottom: 1px solid rgba(30, 22, 17, 0.14); padding: 0.9rem 0; }
+.arcade-prose .keys kbd {
+  font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; color: #1e1611;
+  padding-right: 2.5rem; align-self: stretch; display: flex; align-items: center;
+}
+.arcade-prose kbd::before { content: ""; }
+.arcade-prose details { border-bottom: 1px solid rgba(30, 22, 17, 0.14); }
+.arcade-prose details:first-of-type { border-top: 1px solid #1e1611; }
+.arcade-prose summary {
+  cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 1rem; padding: 1.1rem 0;
+  font-size: 17px; color: #1e1611;
+}
+.arcade-prose summary::-webkit-details-marker { display: none; }
+.arcade-prose summary::after { content: "+"; font-size: 20px; line-height: 1; transition: transform 0.45s var(--ease); }
+.arcade-prose details[open] summary::after { transform: rotate(45deg); }
+.arcade-prose details p { padding-bottom: 1.2rem; max-width: 60ch; }
+@media (max-width: 640px) {
+  .arcade-prose .shots { grid-template-columns: 1fr; }
+  .arcade-prose .keys { grid-template-columns: 1fr; }
+  .arcade-prose kbd { border-bottom: 0 !important; padding-bottom: 0 !important; }
+}
+@media (prefers-reduced-motion: reduce) { .arcade-marquee, .arcade-rise { animation: none; } }
