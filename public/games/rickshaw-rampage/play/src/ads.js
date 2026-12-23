@@ -16,7 +16,7 @@ RR.Ads = (function () {
     if (noAds) return 'none';
     if (window.CrazyGames && window.CrazyGames.SDK) return 'crazygames';
     if (window.PokiSDK) return 'poki';
-    return params.get('ads') === 'mock' ? 'mock' : 'none'; // portfolio build: no ads, fake ad screen only on ?ads=mock
+    return params.get('ads') === 'mock' ? 'mock' : 'none'; // portfolio build: no ads
   }
 
   async function init() {

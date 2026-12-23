@@ -8,12 +8,12 @@
 
 ## Honk Arcade: free browser games
 - [All games](https://sampathake.in/games): free funny browser games for PC and phone, no download, no sign-up, no ads
-- [Trust Issues](https://sampathake.in/games/trust-issues): troll platformer like Level Devil; every death leaves a solid body you use to solve the level
-- [Honk Royale](https://sampathake.in/games/honk-royale): bumper car battle royale, 8 cars on a shrinking roundabout
-- [Sneeze Sumo](https://sampathake.in/games/sneeze-sumo): 2 player sumo game on one keyboard, push by sneezing
-- [Wobble Waiter](https://sampathake.in/games/wobble-waiter): physics balance game, carry a tower of food without dropping it
-- [Honk City](https://sampathake.in/games/honk-city): 3D open city auto rickshaw (tuk tuk) taxi game
-- [Rickshaw Rampage](https://sampathake.in/games/rickshaw-rampage): auto rickshaw physics driving game, 30 levels, keep scared passengers calm
+- [Trust Issues](https://sampathake.in/games/trust-issues): troll platformer like Level Devil; every death leaves a solid body you use to solve the level; 20 levels in 4 worlds
+- [Honk Royale](https://sampathake.in/games/honk-royale): bumper car battle royale, 8 cars on a shrinking roundabout; Chill, Normal and Brutal modes
+- [Sneeze Sumo](https://sampathake.in/games/sneeze-sumo): 2 player sumo game on one keyboard, push by sneezing; CPU from Easy to Nightmare
+- [Wobble Waiter](https://sampathake.in/games/wobble-waiter): physics balance game, carry a tower of food without dropping it; 12 levels
+- [Honk City](https://sampathake.in/games/honk-city): 3D open city auto rickshaw (tuk tuk) taxi game; 4 minute shift, Rush hour hard mode or free roam
+- [Rickshaw Rampage](https://sampathake.in/games/rickshaw-rampage): auto rickshaw physics driving game, 30 levels, keep scared passengers calm; Hard mode
 
 ## Blog
 - [Games like Level Devil](https://sampathake.in/blog/games-like-level-devil)

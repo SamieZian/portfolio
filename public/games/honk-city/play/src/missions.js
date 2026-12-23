@@ -27,21 +27,21 @@ export class Missions {
   }
   // ---------- shift ----------
   startShift(mode) {
-    this.mode = mode; this.active = true; this.time = mode === 'free' ? Infinity : 240; this.cash = 0; this.faresDone = 0; this.faresLost = 0;
+    this.mode = mode; this.active = true; this.time = mode === 'free' ? Infinity : mode === 'rush' ? 150 : 240; this.cash = 0; this.faresDone = 0; this.faresLost = 0;
     this.bestCombo = 0; this.chaosTotal = 0; this.airBest = 0; this.oops = 0;
     this.fares.forEach(f => this.removeFare(f)); this.fares = [];
     if (this.rider) this.dropRider(false);
     for (let i = 0; i < 3; i++) this.spawnFare();
     this.save.data.stats.shifts++;
-    this.events.emit('toast', mode === 'free' ? 'Free roam: drive anywhere, pick up fares when you like.' : 'Your shift starts! Pick up passengers (yellow beams) and drop them off. 4 minutes!');
+    this.events.emit('toast', mode === 'free' ? 'Free roam: drive anywhere, pick up fares when you like.' : mode === 'rush' ? 'Rush hour! 2 and a half minutes, grumpy riders, double fees, 1.5x pay.' : 'Your shift starts! Pick up passengers (yellow beams) and drop them off. 4 minutes!');
   }
   endShift(quit) {
     if (!this.active) return; this.active = false;
     if (this.rider) this.dropRider(false);
     const total = Math.round(this.cash);
-    const d = this.save.data; d.cash += total; const isBest = this.mode !== 'free' && total > d.best; if (isBest) d.best = total; d.bestFares = Math.max(d.bestFares, this.faresDone);
+    const d = this.save.data; d.cash += total; const key = this.mode === 'rush' ? 'bestRush' : 'best'; const isBest = this.mode !== 'free' && total > (d[key] || 0); if (isBest) d[key] = total; d.bestFares = Math.max(d.bestFares, this.faresDone);
     d.stats.fares += this.faresDone; this.save.save();
-    this.events.emit('shift-over', { cash: total, fares: this.faresDone, lost: this.faresLost, combo: this.bestCombo, air: this.airBest, chaos: this.chaosTotal, oops: this.oops, isBest, best: d.best, wallet: d.cash, quit: !!quit, mode: this.mode });
+    this.events.emit('shift-over', { cash: total, fares: this.faresDone, lost: this.faresLost, combo: this.bestCombo, air: this.airBest, chaos: this.chaosTotal, oops: this.oops, isBest, best: d[key] || 0, wallet: d.cash, quit: !!quit, mode: this.mode });
   }
   target() { return this.rider ? this.dest : this.nearestFare(); }
   nearestFare() {
@@ -93,7 +93,8 @@ export class Missions {
     this.scene.remove(this.dest.beam);
     this.car.removePassenger(r.bean);
     if (success) {
-      const base = 25 + r.dist / 8, timeBonus = Math.max(0, r.timeLeft) * 1.5, moodBonus = r.mood * 30 + r.tips;
+      const rushPay = this.mode === 'rush' ? 1.5 : 1;
+      const base = (25 + r.dist / 8) * rushPay, timeBonus = Math.max(0, r.timeLeft) * 1.5, moodBonus = r.mood * 30 + r.tips;
       const pay = Math.round(base + timeBonus + moodBonus);
       this.cash += pay; this.faresDone++;
       const p = this.car.mesh.position.clone();
@@ -147,10 +148,12 @@ export class Missions {
       r.bean.animate(dt, r.mood < 0.35 ? 'flail' : (car.airT > 0.4 ? 'flail' : 'sit'), 0);
       r.bean.setMood(car.airT > 0.4 ? 'wheee' : r.mood < 0.35 ? 'scared' : r.mood > 0.8 ? 'happy' : 'calm');
       if (this.active) r.timeLeft -= dt;
+      const before = r.mood;
       if (k === 'nervous') { if (car.airT > 0.3) r.mood -= dt * 0.25; if (car.speed > 22) r.mood -= dt * 0.04; if (car.drifting) r.mood -= dt * 0.08; if (car.speed < 16 && car.grounded) r.mood += dt * 0.012; }
       if (k === 'thrill') { if (car.speed < 10) r.mood -= dt * 0.045; if (car.airT > 0.3) r.mood += dt * 0.25; if (car.drifting) r.mood += dt * 0.12; if (car.boosting) r.mood += dt * 0.05; if (car.airT > 0.3 || car.drifting) r.tips += dt * 6; }
       if (k === 'rush') { if (car.speed < 8) r.mood -= dt * 0.03; else r.mood += dt * 0.01; }
       if (k === 'tourist') { if (car.speed < 18) r.mood += dt * 0.01; if (car.airT > 0.5) r.mood -= dt * 0.12; }
+      if (this.mode === 'rush' && r.mood < before) r.mood = before - (before - r.mood) * 1.8;
       r.mood = Math.max(0, Math.min(1, r.mood));
       r.sayT -= dt; if (r.sayT < 0) { r.sayT = 6 + Math.random() * 5; this.say(Phaser_pick(r.kind.says)); }
       if (r.mood <= 0) this.bail(k === 'thrill' || k === 'rush' ? 'bored' : 'scared');
@@ -179,6 +182,6 @@ export class Missions {
     }
   }
   // a pedestrian got bumped: family friendly game, so it costs you
-  oopsFee(p) { if (!this.active) return; this.cash = Math.max(0, this.cash - 5); this.oops++; this.events.emit('popup', p.pos.clone().add(new THREE.Vector3(0, 3.8, 0)), '-$5 SORRY FEE', '#ff8a80'); if (this.rider && this.rider.kind.type !== 'thrill') this.rider.mood -= 0.12; }
+  oopsFee(p) { if (!this.active) return; const fee = this.mode === 'rush' ? 10 : 5; this.cash = Math.max(0, this.cash - fee); this.oops++; this.events.emit('popup', p.pos.clone().add(new THREE.Vector3(0, 3.8, 0)), '-$' + fee + ' SORRY FEE', '#ff8a80'); if (this.rider && this.rider.kind.type !== 'thrill') this.rider.mood -= 0.12; }
 }
 function Phaser_pick(a) { return a[Math.floor(Math.random() * a.length)]; }

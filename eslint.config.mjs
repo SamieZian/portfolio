@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Static game builds copied from HonkArcade (scripts/sync-games.sh), not app code
+    "public/games/**",
   ]),
 ]);
 

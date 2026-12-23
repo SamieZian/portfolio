@@ -12,6 +12,7 @@ export class HUD {
     document.body.classList.toggle('touch', this.isTouch);
     $('btn-shift').onclick = () => this.start('shift');
     $('btn-free').onclick = () => this.start('free');
+    $('btn-rush').onclick = () => this.start('rush');
     $('btn-garage').onclick = () => this.showGarage(true);
     $('btn-garage-close').onclick = () => this.showGarage(false);
     $('btn-resume').onclick = () => this.onResume && this.onResume();
@@ -32,7 +33,7 @@ export class HUD {
   hideAll() { ['title', 'garage', 'pause', 'results'].forEach(id => $(id).hidden = true); }
   showTitle() {
     $('title').hidden = false; $('hud').hidden = true;
-    $('t-best').textContent = '$' + this.save.data.best; $('t-wallet').textContent = '$' + this.save.data.cash;
+    $('t-best').textContent = '$' + this.save.data.best; $('t-rush').textContent = '$' + (this.save.data.bestRush || 0); $('t-wallet').textContent = '$' + this.save.data.cash;
   }
   showGarage(on) {
     $('garage').hidden = !on; $('title').hidden = on;
@@ -53,10 +54,10 @@ export class HUD {
   showPause(on) { $('pause').hidden = !on; }
   showResults(r) {
     $('hud').hidden = true; $('results').hidden = false;
-    $('r-title').textContent = r.mode === 'free' ? 'NICE DRIVE!' : r.isBest ? 'NEW RECORD!' : 'SHIFT OVER!';
+    $('r-title').innerHTML = r.mode === 'free' ? 'Nice <em>drive</em>' : r.isBest ? 'New <em>record</em>' : (r.mode === 'rush' ? 'Rush <em>over</em>' : 'Shift <em>over</em>');
     const cashEl = $('r-cash'); let v = 0; const tick = () => { v = Math.min(r.cash, v + Math.max(1, Math.ceil(r.cash / 40))); cashEl.textContent = '$' + v; if (v < r.cash) requestAnimationFrame(tick); }; tick();
     $('r-stats').innerHTML = `<li><b>${r.fares}</b>fares done</li><li><b>${r.lost}</b>riders lost</li><li><b>x${r.combo}</b>best chaos combo</li><li><b>${r.air.toFixed(1)}s</b>best air</li>`;
-    $('r-best').textContent = 'Best shift: $' + r.best + '  ·  Wallet: $' + r.wallet;
+    $('r-best').textContent = (r.mode === 'rush' ? 'Best rush hour: $' : 'Best shift: $') + r.best + '  ·  Wallet: $' + r.wallet;
     this.lastResult = r;
   }
   share() {

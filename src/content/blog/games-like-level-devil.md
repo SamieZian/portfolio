@@ -2,6 +2,7 @@
 title: Games like Level Devil you can play free online: try Trust Issues
 description: Love Level Devil's surprise traps? Trust Issues is a free troll platformer in your browser with one twist: every death leaves a solid body you can use to win.
 date: 2026-12-22
+updated: 2026-12-23
 kind: games
 tags: Troll platformer, Rage game, Browser game
 cover: /games/img/og-trust-issues.jpg
@@ -34,11 +35,12 @@ That changes how you think about dying:
 
 Dying is not failing here. It is the plan. A big death counter sits on screen the whole time, and the level trash-talks you as you go, which makes it fun to play with friends watching or on a stream.
 
-## 15 levels in 3 worlds
+## 20 levels in 4 worlds
 
 - **Don't Trust It** (levels 1 to 5): falling floors, surprise spikes, crushers and a door with commitment issues.
 - **Bodies Are Tools** (levels 6 to 10): bridges, buttons and step stools made of you.
 - **Trust No One** (levels 11 to 15): crumbling floors, fake exits, elevators and everything at once.
+- **No Mercy** (levels 16 to 20): the hard world, with saws from both sides, longer body bridges and one last lie.
 
 Your best death count for each level is saved in your browser, so you can come back and beat it.
 

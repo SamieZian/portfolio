@@ -1,4 +1,4 @@
-# One-off: pull game landing page content from ~/Desktop/HonkArcade into src/data/games.json
+# Re-run after every HonkArcade update (scripts/sync-games.sh does it): pull game landing page content from ~/Desktop/HonkArcade into src/data/games.json
 import re, json, pathlib, html
 SRC = pathlib.Path.home() / "Desktop/HonkArcade"
 home = (SRC / "index.html").read_text()
@@ -6,14 +6,14 @@ order, cards = [], {}
 for m in re.finditer(r'<a class="gcard" href="/games/([a-z-]+)/" data-tags="([^"]+)" style="--c:(#[0-9a-f]+)">(.*?)</a>', home, re.S):
     slug, tags, color, body = m.groups()
     order.append(slug)
-    badge = re.search(r'class="badge (\w+)">([^<]+)<', body)
+    badge = re.search(r'class="badge(?: \w+)?">([^<]+)<', body)
     cards[slug] = dict(slug=slug, filters=tags.split(), color=color,
         card=re.search(r'src="/assets/img/([^"]+)"', body).group(1),
         blurb=html.unescape(re.search(r'<p>(.*?)</p>', body).group(1)),
         tags=[html.unescape(t) for t in re.findall(r'<span>([^<]+)</span>', re.search(r'class="tags">(.*?)</div>', body).group(1))],
-        badge=badge.group(2) if badge else None)
+        badge=html.unescape(badge.group(1)) if badge else None)
 feat = {}
-for m in re.finditer(r'<a class="feat[^"]*" href="/games/([a-z-]+)/".*?<span class="badge \w+">([^<]+)</span><h3>[^<]+</h3><p>([^<]+)</p>', home, re.S):
+for m in re.finditer(r'<a class="feat[^"]*" href="/games/([a-z-]+)/" data-badge="([^"]+)" data-title="[^"]*" data-line="([^"]+)"', home):
     feat[m.group(1)] = dict(featBadge=html.unescape(m.group(2)), featLine=html.unescape(m.group(3)))
 
 def fix(h):

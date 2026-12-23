@@ -2,13 +2,16 @@
 (function () {
   const VW = 960, VH = 540, CX = VW / 2, CY = VH / 2 + 14;
   const S = K.setup(document.getElementById('c'), VW, VH), c = S.ctx;
-  const save = K.SAVE('honk_royale_v1', { crowns: 0, games: 0, kos: 0, best: 8, on: true, music: true, color: 0 });
+  const save = K.SAVE('honk_royale_v1', { crowns: 0, games: 0, kos: 0, best: 8, on: true, music: true, color: 0, diff: 1, brutalCrowns: 0 });
   const A = new K.Synth(save);
   const BOT = /[?&]bot/.test(location.search);
   const COLORS = ['#ff4d8d', '#3df5ff', '#ffd23f', '#7cff6b', '#b56bff', '#ff8a3d', '#4d7bff', '#ff5a5a'];
   const NAMES = ['YOU', 'Pinky', 'Turbo', 'Mochi', 'Bolt', 'Nana', 'Zap', 'Gogo'];
   const SONG = { bpm: 128, bass: [40, 40, 47, 40, 43, 43, 50, 43, 38, 38, 45, 38, 42, 42, 49, 47], lead: [64, -1, 67, -1, 71, -1, 67, 69, -1, 69, 72, -1, 71, -1, 67, -1, 64, -1, 67, -1, 71, -1, 74, 72, -1, 71, 69, -1, 67, -1, -1, -1] };
-  const parts = new K.Particles(), pops = new K.Pops(), ui = new K.UI(S);
+  const parts = new K.Particles(), pops = new K.Pops(), ui = new K.EdUI(S), wipe = new K.Wipe(); K.grain();
+  const DIFFS = [{ name: 'Chill', agg: 0.65, honk: 0.035, shrink: 2.4, pref: 0.95 }, { name: 'Normal', agg: 1, honk: 0.08, shrink: 3.2, pref: 0.75 }, { name: 'Brutal', agg: 1.4, honk: 0.16, shrink: 4.6, pref: 0.5 }];
+  const D = () => DIFFS[save.diff == null ? 1 : save.diff];
+  let screenT = 0, pauseT = 0;
   const pad = new K.TouchPad([{ id: 'honk', label: 'HONK', color: '#ff4d8d' }]);
   const keys = new K.Keys((code) => onKey(code));
 
@@ -34,8 +37,8 @@
   function onKey(code) {
     A.unlock();
     if (code === 'KeyM') { save.on = !save.on; A.apply(); save.persist(); }
-    if (state === 'title' && (code === 'Enter' || code === 'Space')) newGame();
-    else if (state === 'result' && resultT > 0.8 && (code === 'Enter' || code === 'Space')) newGame();
+    if (state === 'title' && (code === 'Enter' || code === 'Space')) start();
+    else if (state === 'result' && resultT > 0.8 && (code === 'Enter' || code === 'Space')) start();
     else if (state === 'play' && (code === 'Escape' || code === 'KeyP')) state = 'pause';
     else if (state === 'pause' && (code === 'Escape' || code === 'KeyP' || code === 'Enter')) state = 'play';
   }
@@ -59,7 +62,7 @@
       ai.retarget = 1.5 + Math.random() * 2;
       // prefer close cars, slightly prefer the player (more fun)
       let best = null, bs = 1e9;
-      for (const o of alive) { const d = Math.hypot(o.x - car.x, o.y - car.y) * (o === player ? 0.75 : 1) + Math.random() * 60; if (d < bs) { bs = d; best = o; } }
+      for (const o of alive) { const d = Math.hypot(o.x - car.x, o.y - car.y) * (o === player ? D().pref : 1) + Math.random() * 60; if (d < bs) { bs = d; best = o; } }
       ai.target = best;
     }
     let tx = CX, ty = CY;
@@ -74,9 +77,9 @@
     // edge fear
     if (dc > R - 55) { const k = (dc - (R - 55)) / 40; tx = K.lerp(tx, CX, K.clamp(k, 0, 1)); ty = K.lerp(ty, CY, K.clamp(k, 0, 1)); }
     const want = Math.atan2(ty - car.y, tx - car.x), d = angDiff(want, car.h);
-    const inp = { steer: K.clamp(d * 3, -1, 1), thr: Math.abs(d) > 2.2 ? -0.4 : (0.6 + 0.4 * ai.agg), honk: false };
+    const inp = { steer: K.clamp(d * 3, -1, 1), thr: Math.abs(d) > 2.2 ? -0.4 : Math.min(1.15, (0.6 + 0.4 * ai.agg) * (car === player ? 1 : D().agg)), honk: false };
     const near = alive.find(o => Math.hypot(o.x - car.x, o.y - car.y) < 70);
-    if (near && car.honkCD <= 0 && Math.random() < 0.08 * ai.agg) inp.honk = true;
+    if (near && car.honkCD <= 0 && Math.random() < (car === player ? 0.08 : D().honk) * ai.agg) inp.honk = true;
     return inp;
   }
 
@@ -100,7 +103,7 @@
   function step(dt) {
     time += dt;
     // arena shrinks after a short grace period
-    const target = Math.max(95, R0 - Math.max(0, time - 8) * 3.2);
+    const target = Math.max(95, R0 - Math.max(0, time - 8) * D().shrink);
     R += (target - R) * Math.min(1, dt * 2);
     itemT -= dt;
     if (itemT <= 0 && items.length < 3) {
@@ -174,7 +177,7 @@
     if (!player.alive && state === 'play' && player.fall === 0) {}
     if (left.length <= 1 && state === 'play') {
       const w = left[0];
-      if (w) { w.crown = true; banner = { text: w === player ? 'WINNER!' : w.name + ' WINS', t: 0 }; parts.confetti(w.x, w.y, 80); if (w === player) { place = 1; save.crowns++; } }
+      if (w) { w.crown = true; banner = { text: w === player ? 'WINNER!' : w.name + ' WINS', t: 0 }; parts.confetti(w.x, w.y, 80); if (w === player) { place = 1; save.crowns++; if (save.diff === 2) save.brutalCrowns++; } }
       endRound();
     }
   }
@@ -287,69 +290,58 @@
   }
   function drawHUD(dt) {
     const alive = cars.filter(o => o.alive && !o.fall).length;
-    K.rr(c, 16, 14, 150, 50, 16); c.fillStyle = 'rgba(22,13,46,.7)'; c.fill();
-    K.text(c, alive + ' LEFT', 91, 50, 28, ['#fff', '#ffd23f'], { shine: false });
-    // honk meter
+    K.chip(c, 18, 16, 'cars left', alive + ' / 8');
     const cd = K.clamp(1 - player.honkCD / 2.6, 0, 1);
-    K.rr(c, 16, 72, 150, 26, 13); c.fillStyle = 'rgba(22,13,46,.7)'; c.fill();
-    K.rr(c, 20, 76, 142 * cd, 18, 9); c.fillStyle = cd >= 1 ? '#ff4d8d' : '#7a6aa8'; c.fill();
-    K.small(c, cd >= 1 ? 'HONK READY (SPACE)' : 'honk charging', 91, 90, 12, '#fff');
-    // feed
-    feed.forEach((f, i) => { f.t += dt; const a = Math.min(1, (5 - f.t)); if (a <= 0) return; c.save(); c.globalAlpha = a; c.font = '600 14px "Fredoka", sans-serif'; c.textAlign = 'right'; const w = c.measureText(f.text).width + 20; K.rr(c, VW - 16 - w, 16 + i * 28, w, 24, 12); c.fillStyle = f.mine ? 'rgba(255,77,141,.85)' : 'rgba(22,13,46,.7)'; c.fill(); c.fillStyle = '#fff'; c.fillText(f.text, VW - 26, 33 + i * 28); c.restore(); });
+    const w = K.chip(c, 18, 80, cd >= 1 ? 'honk ready · space' : 'honk charging', cd >= 1 ? 'Ready' : Math.round(cd * 100) + '%', { color: cd >= 1 ? K.ED.gold : K.ED.ink });
+    c.fillStyle = 'rgba(30,22,17,.15)'; c.fillRect(34, 128, w - 32, 3); c.fillStyle = K.ED.gold; c.fillRect(34, 128, (w - 32) * cd, 3);
+    K.chip(c, VW / 2, 16, D().name + ' mode', Math.floor(time) + 's', { align: 'center' });
+    feed.forEach((f, i) => { f.t += dt; const a = Math.min(1, (5 - f.t)); if (a <= 0) return; c.save(); c.globalAlpha = a; c.font = '500 11px "Geist Mono", monospace'; if ('letterSpacing' in c) c.letterSpacing = '1.4px'; const tw = c.measureText(f.text.toUpperCase()).width + 28; K.rr(c, VW - 16 - tw, 16 + i * 32, tw, 26, 13); c.fillStyle = f.mine ? K.ED.gold : 'rgba(239,232,220,.92)'; c.fill(); K.caps(c, f.text, VW - 30, 33 + i * 32, 11, K.ED.ink, 'right'); c.restore(); });
     feed = feed.filter(f => f.t < 5);
-    K.small(c, 'Crowns: ' + save.crowns + '   KOs: ' + save.kos, VW / 2, VH - 14, 14, 'rgba(255,255,255,.75)');
   }
   function drawBanner(dt) {
     if (!banner) return; banner.t += dt;
-    const k = banner.t < 0.4 ? K.easeOutElastic(banner.t / 0.4) : 1;
-    c.save(); c.translate(VW / 2, 170); c.scale(k, k); c.rotate(-0.05);
-    K.text(c, banner.text, 0, 0, 72, banner.text.startsWith('WIN') ? ['#fff7a8', '#ffb31a'] : ['#ffffff', '#ff4d8d']);
+    c.save(); c.shadowColor = 'rgba(20,10,5,.5)'; c.shadowBlur = 20; c.shadowOffsetY = 6;
+    K.serif(c, banner.text, VW / 2, 200, 96, banner.text.startsWith('WIN') ? K.ED.gold2 : K.ED.paper, { align: 'center', rise: Math.min(1, banner.t * 1.6) });
     c.restore();
   }
+  function drawScene(cc) { drawArena(); for (const it of items) drawItem(it); for (const car of cars.filter(o => o.alive)) drawCar(car); }
   function drawTitle() {
-    drawArena();
-    for (const car of cars) drawCar(car);
-    c.fillStyle = 'rgba(14,6,40,.6)'; c.fillRect(0, 0, VW, VH);
-    const b = Math.sin(t * 3) * 4;
-    c.save(); c.translate(VW / 2, 130 + b); c.rotate(-0.05);
-    K.text(c, 'HONK', -205, 0, 100, ['#fff7a8', '#ffb31a']); K.text(c, 'ROYALE', 135, 0, 100, ['#ffd1ec', '#ff4d8d']);
-    c.restore();
-    K.small(c, '8 bumper cars. 1 shrinking roundabout. Last car honking wins.', VW / 2, 200, 20, '#fff');
-    ui.button('play', '▶ PLAY', VW / 2 - 140, 250, 280, 70, '#17d38c', { size: 34 });
-    ui.button('color', 'CAR COLOUR', VW / 2 - 140, 340, 280, 54, COLORS[save.color % 8], { size: 22 });
-    ui.button('sound', save.on ? 'SOUND ON' : 'SOUND OFF', VW / 2 - 140, 410, 280, 50, '#4d7bff', { size: 20 });
-    K.small(c, K.isTouch() ? 'Stick to drive · HONK to blast' : 'WASD / arrows drive · SPACE honk blast · push others off the edge', VW / 2, 500, 16, 'rgba(255,255,255,.85)');
-    K.small(c, '👑 ' + save.crowns + ' crowns   ·   best place #' + save.best, VW / 2, 525, 14, '#ffd23f');
+    K.edTitle(c, {
+      t: screenT, VW, VH, ui, kicker: 'Honk Arcade · Battle · 8 cars', words: ['Honk', 'Royale'],
+      blurb: 'Eight bumper cars on a floating roundabout that keeps shrinking. Ram, honk, and be the last car on the platform.', blurbLines: 2,
+      scene: drawScene, caption: ['Now playing', D().name + ' mode'],
+      primary: { id: 'play', label: 'Play' },
+      secondary: [{ id: 'diff', label: 'Mode: ' + D().name }, { id: 'color', label: 'Car colour' }, { id: 'sound', label: save.on ? 'Sound on' : 'Sound off' }],
+      stats: [[String(save.crowns), 'crowns'], [String(save.kos), 'knockouts'], ['#' + save.best, 'best place']],
+      note: K.isTouch() ? 'stick to drive · honk button to blast' : 'wasd drive · space honk · push them off the edge'
+    });
   }
   function drawResult(dt) {
     resultT += dt;
-    c.fillStyle = 'rgba(14,6,40,' + Math.min(0.6, resultT) + ')'; c.fillRect(0, 0, VW, VH);
-    const k = K.easeOutBack(Math.min(1, resultT * 2.5));
-    c.save(); c.translate(VW / 2, VH / 2); c.scale(k, k);
-    K.rr(c, -240, -150, 480, 300, 32); const g = c.createLinearGradient(0, -150, 0, 150); g.addColorStop(0, '#fff'); g.addColorStop(1, '#e6dcff'); c.fillStyle = g; c.fill(); c.lineWidth = 6; c.strokeStyle = K.INK; c.stroke();
-    K.text(c, place === 1 ? '👑 VICTORY ROYALE' : 'YOU PLACED', 0, -90, place === 1 ? 40 : 34, place === 1 ? ['#fff7a8', '#ffb31a'] : '#fff');
-    K.text(c, '#' + place, 0, 0, 90, place === 1 ? ['#fff7a8', '#ffb31a'] : place <= 3 ? ['#d1fff0', '#17d38c'] : ['#ffd1ec', '#ff4d8d']);
-    K.small(c, 'KOs this round: ' + player.kos + '   ·   Survived ' + Math.floor(time) + 's', 0, 44, 18, K.INK);
-    c.restore();
-    if (resultT > 0.6) { ui.button('again', 'PLAY AGAIN', VW / 2 - 220, VH / 2 + 80, 210, 58, '#17d38c'); ui.button('share', 'SHARE', VW / 2 + 10, VH / 2 + 80, 210, 58, '#4d7bff'); }
+    const b = K.edCard(c, VW, VH, resultT, { kicker: 'Round over · ' + D().name + ' mode', title: place === 1 ? 'Victory' : 'You placed', title2: place === 1 ? 'Royale' : '#' + place, w: 560, h: 420 });
+    K.edStats(c, b.x + 36, b.y + 300, b.w - 72, [[player.kos, 'knockouts'], [Math.floor(time) + 's', 'survived'], [save.crowns, 'crowns']], resultT);
+    if (resultT > 0.5) { ui.pill('again', 'Play again', b.x + 36, b.y + b.h - 78); ui.pill('share', 'Share', b.x + 250, b.y + b.h - 78, { kind: 'outline', size: 11 }); ui.pill('menu', 'Menu', b.x + 370, b.y + b.h - 78, { kind: 'outline', size: 11 }); }
   }
   ui.bind(document.getElementById('c'), (id) => {
     A.unlock();
     if (!id) { if (state === 'title') return; return; }
     if (A.ctx) A.tone('square', 700, A.t, 0.05, 0.1);
-    if (id === 'play' || id === 'again') newGame();
+    if (id === 'play' || id === 'again') start();
+    else if (id === 'diff') { save.diff = ((save.diff == null ? 1 : save.diff) + 1) % 3; save.persist(); }
+    else if (id === 'menu') wipe.go('Honk Royale', () => { titleCars(); });
     else if (id === 'color') { save.color = (save.color + 1) % 8; save.persist(); titleCars(); }
     else if (id === 'sound') { save.on = !save.on; A.apply(); save.persist(); }
     else if (id === 'share') { const text = `I placed #${place} in Honk Royale with ${player.kos} KOs. Last car honking wins: ${location.origin}/games/honk-royale/`; if (navigator.share) navigator.share({ text }).catch(() => {}); else if (navigator.clipboard) { navigator.clipboard.writeText(text); pops.add('Copied!', VW / 2, VH / 2 + 60, '#fff', 26); } }
     else if (id === 'resume') state = 'play';
   });
-  function titleCars() { newGame(); state = 'title'; A.music(null); }
+  function titleCars() { newGame(); state = 'title'; screenT = 0; A.music(null); }
+  function start() { if (wipe.active) return; wipe.go('Round ' + (save.games + 1), () => newGame()); }
 
   // ---------- loop ----------
   let last = performance.now();
   function frame(now) {
     requestAnimationFrame(frame);
-    let dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+    let dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt; screenT += dt;
     tick(dt); draw(dt);
   }
   function tick(dt) {
@@ -358,12 +350,12 @@
     if (state === 'play' || state === 'result') { const n = Math.ceil(dt / (1 / 120)); for (let i = 0; i < n; i++) step(dt / n); }
     if (state === 'title') { for (const car of cars) { car.h += dt * 0.8; car.x = CX + Math.cos(car.h - Math.PI / 2) * 170 * 0 + (car.x - CX); } }
     parts.update(dt); pops.update(dt); shake = Math.max(0, shake - dt * 30);
-    pad.show(state === 'play' || state === 'count');
+    pad.show(state === 'play' || state === 'count'); K.menuMode(state === 'title' || state === 'result' || state === 'pause');
     keys.endFrame();
   }
   function draw(dt) {
     S.begin(); ui.frame();
-    if (state === 'title') { drawTitle(); S.end(); return; }
+    if (state === 'title') { drawTitle(); wipe.draw(c, VW, VH, dt); S.end(); return; }
     c.save(); if (shake > 0) c.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
     drawArena(); for (const it of items) drawItem(it);
     const order = cars.filter(o => o.alive).sort((a, b) => (b.fall > 0) - (a.fall > 0) || a.y - b.y);
@@ -372,9 +364,10 @@
     c.restore();
     K.vignette(c, VW, VH, 0.35);
     drawHUD(dt); drawBanner(dt);
-    if (state === 'count') { const n = Math.ceil(countdown - 0.6); const s = 1 + (countdown % 1) * 0.5; c.save(); c.translate(VW / 2, VH / 2); c.scale(s, s); K.text(c, n > 0 ? String(n) : 'HONK!', 0, 30, 100, n > 0 ? ['#fff', '#3df5ff'] : ['#fff7a8', '#ffb31a']); c.restore(); }
-    if (state === 'pause') { c.fillStyle = 'rgba(14,6,40,.6)'; c.fillRect(0, 0, VW, VH); K.text(c, 'PAUSED', VW / 2, 200, 70, '#fff'); ui.button('resume', 'RESUME', VW / 2 - 120, 250, 240, 64, '#17d38c'); ui.button('sound', save.on ? 'SOUND ON' : 'SOUND OFF', VW / 2 - 120, 330, 240, 54, '#4d7bff', { size: 22 }); }
+    if (state === 'count') { const n = Math.ceil(countdown - 0.6), f = countdown % 1; c.save(); c.shadowColor = 'rgba(20,10,5,.5)'; c.shadowBlur = 24; c.shadowOffsetY = 8; K.serif(c, n > 0 ? String(n) : 'Honk!', VW / 2, VH / 2 + 50, n > 0 ? 180 : 140, n > 0 ? K.ED.paper : K.ED.gold2, { align: 'center', rise: Math.min(1, (1 - f) * 2.5) }); c.restore(); }
+    if (state === 'pause') { pauseT += dt; const b = K.edCard(c, VW, VH, pauseT, { kicker: 'Paused', title: 'Take a', title2: 'breath', w: 460, h: 300 }); ui.pill('resume', 'Resume', b.x + 36, b.y + 216); ui.pill('sound', save.on ? 'Sound on' : 'Sound off', b.x + 230, b.y + 216, { kind: 'outline', size: 11 }); } else pauseT = 0;
     if (state === 'result') drawResult(dt);
+    wipe.draw(c, VW, VH, dt);
     S.end();
   }
   window.__hr = { get state() { return state; }, newGame, sim(sec) { for (let i = 0; i < sec * 60; i++) { tick(1 / 60); if (state === 'result') break; } }, get player() { return player; }, get cars() { return cars; }, get place() { return place; } };

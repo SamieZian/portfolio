@@ -2,6 +2,7 @@
 title: How I built a platformer where your dead bodies are the puzzle
 description: A devlog on Trust Issues, a browser troll platformer: a DOM-free simulation, a fixed 120 Hz step, solid corpses, and a test harness that proves each level needs its deaths.
 date: 2026-12-22
+updated: 2026-12-23
 kind: games
 tags: Devlog, Game physics, JavaScript
 cover: /games/img/og-trust-issues.jpg
@@ -52,7 +53,7 @@ This is my favourite part. Each level stores its intended solution as a list of 
 1. **The level is beatable.** The final attempt must reach the exit.
 2. **It is not beatable too early.** An earlier attempt must not win by accident, and a naive player who just holds right and spams jump must not win on the first try.
 
-The second check matters because in Trust Issues the deaths are the puzzle. If a level can be beaten without dying, the body mechanic is just decoration. Every one of the 15 levels passes both checks, so when I tweak gravity or jump height, I know immediately if I broke a level.
+The second check matters because in Trust Issues the deaths are the puzzle. If a level can be beaten without dying, the body mechanic is just decoration. Every one of the 20 levels passes both checks, so when I tweak gravity or jump height, I know immediately if I broke a level.
 
 ## What I would do differently
 

@@ -2,6 +2,7 @@
 title: Auto rickshaw games you can play online for free (made in Bengaluru)
 description: Two free auto rickshaw (tuk tuk) games that run in your browser: Rickshaw Rampage, a physics driving game with scared passengers, and Honk City, a 3D open city taxi game.
 date: 2026-12-22
+updated: 2026-12-23
 kind: games
 tags: Auto rickshaw game, Tuk tuk game, Driving game
 cover: /games/img/og-rickshaw.jpg
@@ -25,13 +26,13 @@ The road is not on your side either:
 - Seesaws tip, and at least one finish line is a lie.
 - In the monsoon levels, everything gets slippery.
 
-There are **30 levels in 3 worlds**: Gully Lanes (city streets, potholes and cows), Ghat Roads (steep hills and broken bridges) and Monsoon Madness (wet roads, strong wind and everything at once). There is also a **Daily Ride**, a new road every day that is the same for everyone, and a ghost of your best run so you can race yourself.
+There are **30 levels in 3 worlds**: Gully Lanes (city streets, potholes and cows), Ghat Roads (steep hills and broken bridges) and Monsoon Madness (wet roads, strong wind and everything at once). There is also a **Daily Ride**, a new road every day that is the same for everyone, and a ghost of your best run so you can race yourself. Already beaten it? Turn on **Hard** from the main menu: passengers get scared much faster, so every bump, landing and skid counts.
 
 **Controls:** Right arrow (or D) for gas, Left arrow (or A) to brake, Up and Down to lean, Space to honk, R to restart. On a phone you get big GAS and BRAKE buttons.
 
 ## 2. Honk City: a 3D tuk tuk taxi game
 
-**[Honk City](/games/honk-city)** is the 3D one. You drive an auto rickshaw taxi around a small open city full of wobbly bean people. Find a waving passenger, take them where they want to go, and get paid. You have one 4 minute shift to earn as much as you can.
+**[Honk City](/games/honk-city)** is the 3D one. You drive an auto rickshaw taxi around a small open city full of wobbly bean people. Find a waving passenger, take them where they want to go, and get paid. You have one 4 minute shift to earn as much as you can. Want it harder? **Rush hour** gives you 2.5 minutes, grumpier riders and double fees, but pays 1.5x.
 
 Every passenger wants a different ride:
 
@@ -49,7 +50,7 @@ Watch their mood bar. If it hits zero, they jump out mid-ride. Between fares, hi
 | | Rickshaw Rampage | Honk City |
 | --- | --- | --- |
 | Style | 2D physics, level based | 3D open city |
-| Session | 15 to 60 seconds a level | 4 minute shift or free roam |
+| Session | 15 to 60 seconds a level | 4 minute shift, rush hour or free roam |
 | Best on | Phone or PC | PC or laptop |
 | Goal | Keep passengers calm | Earn fares and tips |
 

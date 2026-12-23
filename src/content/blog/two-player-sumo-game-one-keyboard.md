@@ -2,6 +2,7 @@
 title: Sneeze Sumo: a free 2 player sumo game on one keyboard
 description: Looking for 2 player games on the same keyboard? Sneeze Sumo is a free browser sumo game where you push your friend out of the ring by sneezing. No download.
 date: 2026-12-22
+updated: 2026-12-23
 kind: games
 tags: 2 player game, Sumo game, Party game
 cover: /games/img/og-sneeze-sumo.jpg
@@ -34,7 +35,7 @@ The two players sit on opposite sides of the keyboard, so nobody's hands get in 
 
 ## Playing alone
 
-No friend around? Play against the CPU on Easy, Normal or Hard. On a phone you get an on-screen stick plus ACHOO and HOP buttons (phone play is against the CPU).
+No friend around? Play against the CPU on Easy, Normal, Hard or Nightmare. On Hard and Nightmare the ring shrinks as the round goes on, so you cannot just hide at the edge. On a phone you get an on-screen stick plus ACHOO and HOP buttons (phone play is against the CPU).
 
 ## Tips to win
 

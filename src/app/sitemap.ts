@@ -3,7 +3,7 @@ import { games, img } from "@/data/games";
 import { getPosts } from "@/lib/posts";
 
 const SITE = "https://sampathake.in";
-const TODAY = new Date("2026-12-22");
+const TODAY = new Date("2026-12-23");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getPosts();

@@ -1,0 +1,78 @@
+/* Editorial theme (matches sampathake.in): cream paper, espresso ink, gold, Instrument Serif + Geist. */
+@font-face { font-family: "Instrument Serif"; src: url("../../shared/fonts/instrument-serif.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Instrument Serif"; font-style: italic; src: url("../../shared/fonts/instrument-serif-italic.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Geist Mono"; src: url("../../shared/fonts/geist-mono.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Geist"; src: url("../../shared/fonts/geist.woff2") format("woff2"); font-display: block; }
+:root { --paper: #efe8dc; --paper2: #e6dccb; --ink: #1e1611; --ink2: #3b2c22; --mute: #85745f; --gold: #b8893b; --gold2: #d6b06a; --ease: cubic-bezier(.16,1,.3,1); }
+body { font-family: "Geist", system-ui, sans-serif; }
+#loading { background: var(--paper); }
+#loading b { font: 400 84px "Instrument Serif", Georgia, serif; color: var(--ink); -webkit-text-stroke: 0; text-transform: uppercase; }
+#loading span { color: var(--ink2); font: 500 11px "Geist Mono", monospace; letter-spacing: .16em; text-transform: uppercase; }
+#loading .bar { background: rgba(30,22,17,.12); height: 2px; } #loading .bar i { background: var(--gold); }
+button { font: 500 12px "Geist Mono", monospace; letter-spacing: .16em; text-transform: uppercase; border: 1px solid rgba(30,22,17,.25); border-radius: 999px; box-shadow: none; text-shadow: none; color: var(--ink); background: transparent; padding: 15px 24px; transition: transform .4s var(--ease), background .3s, color .3s; }
+button:hover { transform: scale(1.03); box-shadow: none; background: rgba(30,22,17,.06); }
+button:active { transform: scale(.97); box-shadow: none; }
+button.big, button.green { background: var(--ink); color: var(--paper); border-color: var(--ink); display: inline-flex; align-items: center; gap: 16px; padding: 8px 8px 8px 26px; font-size: 12px; }
+button.big b { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--gold); color: var(--ink); font-size: 14px; transition: transform .5s var(--ease); }
+button.big:hover { background: var(--ink); } button.big:hover b { transform: translateX(3px); }
+.blue, .orange, .purple { background: transparent; color: var(--ink); }
+/* title: paper column on the left, the live city on the right */
+#title { background: linear-gradient(90deg, var(--paper) 0 46%, rgba(239,232,220,.85) 52%, rgba(239,232,220,0) 70%); align-items: flex-start; justify-content: center; text-align: left; padding: 0 0 0 7vw; }
+#title::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .09; mix-blend-mode: multiply; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.ed-side { max-width: 460px; display: flex; flex-direction: column; gap: 22px; color: var(--ink); animation: edrise 1s var(--ease) both; }
+@keyframes edrise { from { opacity: 0; transform: translateY(30px); } }
+.kicker { font: 500 10px "Geist Mono", monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--ink2); margin: 0; display: flex; align-items: center; gap: 12px; }
+.kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.logo { transform: none; animation: none; line-height: .84; display: block; }
+.logo span { display: block; font: 400 clamp(84px, 11vw, 150px)/.86 "Instrument Serif", Georgia, serif; text-transform: uppercase; color: var(--ink); -webkit-text-stroke: 0; text-shadow: none; letter-spacing: -.01em; overflow: hidden; }
+.logo span + span { color: var(--gold); margin-left: 0; }
+.ed-side .tag { font: 400 16px/1.65 "Geist", sans-serif; color: var(--ink2); text-shadow: none; max-width: 40ch; }
+.menu { flex-direction: row; align-items: center; gap: 12px; flex-wrap: wrap; }
+.menu .big { animation: none; }
+.links { display: flex; gap: 26px; }
+.links button { border: 0; padding: 0 0 4px; border-radius: 0; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size .5s var(--ease); font-size: 11px; }
+.links button:hover { background-size: 0% 1px; background-position: 100% 100%; transform: none; }
+.t-stats { background: none; padding: 22px 0 0; border-radius: 0; border-top: 1px solid rgba(30,22,17,.2); gap: 38px; color: var(--mute); font: 500 9px "Geist Mono", monospace; letter-spacing: .16em; text-transform: uppercase; }
+.t-stats span { display: flex; flex-direction: column; gap: 6px; }
+.t-stats b { font: 400 40px/1 "Instrument Serif", Georgia, serif; color: var(--ink); letter-spacing: 0; text-transform: none; }
+.keys { display: none; }
+/* panels: garage, pause, results */
+#garage { background: var(--paper); }
+h2 { font: 400 clamp(56px, 8vw, 96px)/.9 "Instrument Serif", Georgia, serif; color: var(--ink); -webkit-text-stroke: 0; text-shadow: none; text-transform: uppercase; }
+h2 em { color: var(--gold); font-style: normal; }
+.tag { color: var(--ink2); text-shadow: none; font-family: "Geist", sans-serif; }
+.paint { background: rgba(255,255,255,.4); color: var(--ink); border: 1px solid rgba(30,22,17,.14); border-radius: 14px; font: 400 26px "Instrument Serif", serif; text-transform: uppercase; letter-spacing: 0; }
+.paint i { border: 0; border-radius: 10px; box-shadow: 0 10px 20px -12px rgba(30,22,17,.6); }
+.paint span { font: 500 10px "Geist Mono", monospace; letter-spacing: .16em; color: var(--gold); }
+.paint.sel { background: var(--ink); color: var(--paper); }
+.screen.dim { background: rgba(30,22,17,.55); backdrop-filter: blur(4px); }
+.panel { background: var(--paper); border: 0; border-radius: 18px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.6); align-items: flex-start; text-align: left; padding: 34px 38px; gap: 18px; animation: edrise .8s var(--ease) both; }
+.panel label { font: 500 11px "Geist Mono", monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--ink2); }
+.panel input[type=range] { accent-color: var(--gold); }
+.cash { font: 400 96px/1 "Instrument Serif", serif; color: var(--ink); -webkit-text-stroke: 0; }
+#r-stats { border-top: 1px solid rgba(30,22,17,.25); padding-top: 18px; width: 100%; }
+#r-stats li { background: none; padding: 0; color: var(--mute); font: 500 9px "Geist Mono", monospace; letter-spacing: .14em; text-transform: uppercase; }
+#r-stats b { font: 400 38px "Instrument Serif", serif; color: var(--ink); }
+.panel .tag { color: var(--mute); font: 500 10px "Geist Mono", monospace; letter-spacing: .14em; text-transform: uppercase; }
+/* in-game HUD: paper chips */
+.h-left, .speed, .boost, .card { background: rgba(239,232,220,.94); border: 0; border-radius: 14px; box-shadow: 0 10px 24px -12px rgba(0,0,0,.5); color: var(--ink); }
+#h-cash { font: 400 44px/1 "Instrument Serif", serif; color: var(--ink); }
+#h-time { font: 500 12px "Geist Mono", monospace; letter-spacing: .14em; color: var(--mute); }
+#h-time.low { color: #c2412d; }
+.card.on { background: var(--ink); color: var(--paper); }
+.card b { font: 400 26px/1 "Instrument Serif", serif; text-transform: uppercase; }
+.card small { font: 400 12px "Geist", sans-serif; }
+.mood { border: 0; background: rgba(30,22,17,.15); height: 4px; }
+#rd-time { font: 400 34px "Instrument Serif", serif; }
+.speed b { font: 400 34px "Instrument Serif", serif; } .speed small, .boost small { font: 500 9px "Geist Mono", monospace; letter-spacing: .14em; color: var(--mute); text-transform: uppercase; }
+.boost .bar { background: rgba(30,22,17,.12); height: 4px; } .boost .bar i { background: var(--gold); }
+#minimap { border: 6px solid var(--paper); box-shadow: 0 14px 30px -12px rgba(0,0,0,.6); }
+#btn-pause.ico { background: var(--paper); border: 0; color: var(--ink); }
+#combo { font: italic 400 72px "Instrument Serif", serif; color: var(--paper); -webkit-text-stroke: 0; text-shadow: 0 6px 24px rgba(0,0,0,.5); }
+#combo small { font: 500 12px "Geist Mono", monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--gold2); font-style: normal; }
+#toast { background: var(--paper); color: var(--ink); border: 0; font: 400 15px "Geist", sans-serif; box-shadow: 0 14px 30px -12px rgba(0,0,0,.6); }
+.pop { font-family: "Instrument Serif", serif; font-style: italic; -webkit-text-stroke: 0; text-shadow: 0 3px 12px rgba(0,0,0,.6); font-size: 34px; }
+#touch button { border-radius: 50%; }
+#touch .gas { background: var(--gold); color: var(--ink); } #touch #t-brake { background: var(--ink); color: var(--paper); } #touch .honk { background: var(--paper); color: var(--ink); }
+#touch #t-boost, #touch #t-drift { background: var(--paper2); color: var(--ink); }
+@media (max-width: 700px) { #title { background: linear-gradient(180deg, var(--paper) 0 60%, rgba(239,232,220,.6)); padding: 6vw; } }

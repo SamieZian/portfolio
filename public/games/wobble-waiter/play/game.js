@@ -6,7 +6,8 @@
   const A = new K.Synth(save);
   const BOT = /[?&]bot/.test(location.search);
   const SONG = { bpm: 120, bass: [48, 48, 55, 48, 53, 53, 60, 53, 50, 50, 57, 50, 55, 55, 62, 59], lead: [72, -1, 76, 79, 77, -1, 76, -1, 74, -1, 72, 74, 76, -1, -1, -1, 72, -1, 76, 79, 81, -1, 79, 77, 76, -1, 74, -1, 72, -1, -1, -1], leadType: 'triangle', hat: true };
-  const parts = new K.Particles(), pops = new K.Pops(), ui = new K.UI(S);
+  const parts = new K.Particles(), pops = new K.Pops(), ui = new K.EdUI(S), wipe = new K.Wipe(); K.grain();
+  let screenT = 0, pauseT = 0;
   const pad = new K.TouchPad([{ id: 'tr', label: '↻', color: '#ff8a3d' }, { id: 'tl', label: '↺', color: '#ff8a3d', col: 1 }, { id: 'jump', label: 'JUMP', color: '#4d7bff', row: 1 }]);
   const keys = new K.Keys((code) => onKey(code));
 
@@ -28,13 +29,18 @@
     { name: 'Cat cafe', len: 2600, items: ['plate', 'pancakes', 'cake', 'glass'], obs: [['cat', 1150], ['bump', 1500], ['lamp', 1900], ['cat', 2150]] },
     { name: 'Pigeon party', len: 2800, items: ['plate', 'pancakes', 'burger', 'cup', 'bottle'], obs: [['pigeon', 950], ['puddle', 1350, 260], ['pigeon', 1900], ['door', 2300]] },
     { name: 'Rush hour', len: 3100, items: ['plate', 'burger', 'pancakes', 'cake', 'orange'], obs: [['lamp', 750], ['door', 1250], ['cat', 1700], ['puddle', 2050, 220], ['pigeon', 2500], ['bump', 2750]] },
-    { name: 'Wedding cake', len: 3500, items: ['plate', 'cake', 'cake', 'cake', 'glass'], obs: [['bump', 600], ['door', 1000], ['lamp', 1400], ['cat', 1800], ['pigeon', 2250], ['puddle', 2600, 260], ['door', 3000]] }
+    { name: 'Wedding cake', len: 3500, items: ['plate', 'cake', 'cake', 'cake', 'glass'], obs: [['bump', 600], ['door', 1000], ['lamp', 1400], ['cat', 1800], ['pigeon', 2250], ['puddle', 2600, 260], ['door', 3000]] },
+    // ---- hard shift ----
+    { name: 'Double shift', hard: true, len: 3700, items: ['plate', 'burger', 'pancakes', 'cake', 'cup'], obs: [['pigeon', 700], ['door', 1100], ['puddle', 1400, 320], ['cat', 2000], ['lamp', 2400], ['pigeon', 2850], ['door', 3250]] },
+    { name: 'Tower of terror', hard: true, len: 3100, items: ['plate', 'pancakes', 'burger', 'pancakes', 'cake', 'glass'], obs: [['bump', 500], ['lamp', 900], ['bump', 1300], ['lamp', 1700], ['cat', 2100], ['bump', 2500]] },
+    { name: 'Storm night', hard: true, len: 3900, items: ['plate', 'cake', 'pancakes', 'cup', 'orange'], obs: [['puddle', 600, 420], ['pigeon', 1250], ['door', 1650], ['puddle', 2050, 420], ['cat', 2650], ['pigeon', 3050], ['door', 3450]] },
+    { name: "Chef's nightmare", hard: true, len: 4400, items: ['plate', 'burger', 'pancakes', 'cake', 'cake', 'glass'], obs: [['bump', 450], ['pigeon', 800], ['door', 1150], ['lamp', 1500], ['puddle', 1800, 300], ['cat', 2300], ['lamp', 2700], ['pigeon', 3050], ['door', 3450], ['cat', 3800]] }
   ];
 
   let state = 'title', L = null, li = 0, engine, world, tray, items = [], obs = [], waiter, camX = 0, t = 0, shake = 0, deliverT = 0, endT = 0, result = null, banner = null, slowT = 0;
 
   function startLevel(i) {
-    li = i; L = LEVELS[i]; state = 'play'; result = null; banner = { text: L.name.toUpperCase(), t: 0 };
+    li = i; L = LEVELS[i]; state = 'play'; result = null; banner = { text: L.name, t: 0 };
     engine = M.Engine.create({ gravity: { x: 0, y: 1.15 } }); world = engine.world;
     engine.positionIterations = 10; engine.velocityIterations = 8;
     waiter = { x: 160, y: FLOOR, vx: 0, vy: 0, crouch: 0, tilt: 0, bob: 0, stagger: 0, face: 1, ground: true, step: 0, sway: 0, prevVx: 0, slide: false, mood: 0 };
@@ -119,7 +125,7 @@
   function onKey(code) {
     A.unlock();
     if (code === 'KeyM') { save.on = !save.on; A.apply(); save.persist(); }
-    if (state === 'title' && (code === 'Enter' || code === 'Space')) startLevel(Math.min(save.unlocked, LEVELS.length) - 1);
+    if (state === 'title' && (code === 'Enter' || code === 'Space')) go(Math.min(save.unlocked, LEVELS.length) - 1);
     else if (state === 'play' && code === 'KeyR') startLevel(li);
     else if (state === 'play' && (code === 'Escape' || code === 'KeyP')) state = 'pause';
     else if (state === 'pause' && (code === 'Escape' || code === 'KeyP' || code === 'Enter')) state = 'play';
@@ -360,91 +366,88 @@
   }
   function drawHUD() {
     const kept = items.filter(i => !i.broken).length;
-    K.rr(c, 16, 14, 230, 56, 18); c.fillStyle = 'rgba(22,13,46,.75)'; c.fill();
-    K.text(c, 'LEVEL ' + (li + 1), 30, 42, 22, '#fff', { align: 'left', shine: false });
-    K.small(c, L.name, 30, 62, 14, '#ffd23f', 'left');
-    K.rr(c, VW - 210, 14, 194, 56, 18); c.fillStyle = 'rgba(22,13,46,.75)'; c.fill();
-    K.text(c, kept + ' / ' + items.length, VW - 113, 52, 30, kept === items.length ? ['#fff', '#7cff6b'] : ['#fff', '#ff9a3d'], { shine: false });
-    K.small(c, 'still on tray', VW - 113, 66, 11, 'rgba(255,255,255,.7)');
-    // progress bar
+    K.chip(c, 18, 16, (L.hard ? 'hard · ' : '') + 'level ' + (li + 1), L.name);
+    K.chip(c, VW - 18, 16, 'still on tray', kept + ' / ' + items.length, { align: 'right', color: kept === items.length ? K.ED.ink : '#b5452f' });
     const pr = K.clamp((waiter.x - 160) / (L.len - 450), 0, 1);
-    K.rr(c, VW / 2 - 160, 26, 320, 14, 7); c.fillStyle = 'rgba(22,13,46,.75)'; c.fill();
-    K.rr(c, VW / 2 - 158, 28, 316 * pr, 10, 5); c.fillStyle = '#7cff6b'; c.fill();
-    K.glossCircle(c, VW / 2 - 158 + 316 * pr, 33, 10, '#ffd23f', { shadow: false, lw: 2.5 });
-    if (waiter.x > L.len - 290 && state === 'play') K.small(c, deliverT > 0 ? 'Serving...' : 'Stop to serve!', VW / 2, 70, 18, '#7cff6b');
-    if (li === 0 && waiter.x < 600) K.small(c, K.isTouch() ? 'Stick to walk · ↺ ↻ tilt the tray · JUMP over things · stick down to duck' : 'A D / arrows walk · move the MOUSE (or Q E) to tilt the tray · SPACE jump · S duck', VW / 2, VH - 20, 16, '#fff');
+    c.save(); K.rr(c, VW / 2 - 150, 30, 300, 26, 13); c.fillStyle = 'rgba(239,232,220,.94)'; c.fill();
+    c.fillStyle = 'rgba(30,22,17,.15)'; c.fillRect(VW / 2 - 130, 42, 260, 2); c.fillStyle = K.ED.gold; c.fillRect(VW / 2 - 130, 42, 260 * pr, 2);
+    c.fillStyle = K.ED.ink; c.beginPath(); c.arc(VW / 2 - 130 + 260 * pr, 43, 5, 0, 7); c.fill(); c.restore();
+    K.caps(c, 'kitchen', VW / 2 - 130, 72, 8, 'rgba(239,232,220,.8)'); K.caps(c, 'table', VW / 2 + 130, 72, 8, 'rgba(239,232,220,.8)', 'right');
+    if (waiter.x > L.len - 290 && state === 'play') { c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 12; K.serif(c, deliverT > 0 ? 'Serving…' : 'Stop to serve', VW / 2, 120, 44, K.ED.paper, { align: 'center', upper: false, italic: true }); c.restore(); }
+    if (li === 0 && waiter.x < 600) K.caps(c, K.isTouch() ? 'stick walk · ↺ ↻ tilt · jump · stick down duck' : 'a d walk · mouse or q e tilt the tray · space jump · s duck', VW / 2, VH - 18, 10, K.ED.paper, 'center');
   }
   function drawBanner(dt) {
-    if (!banner) return; banner.t += dt; if (banner.t > 1.8) { banner = null; return; }
-    const k = banner.t < 0.4 ? K.easeOutElastic(banner.t / 0.4) : 1; c.save(); c.globalAlpha = Math.min(1, (1.8 - banner.t) * 3); c.translate(VW / 2, 180); c.scale(k, k); c.rotate(-0.04);
-    K.text(c, banner.text, 0, 0, 62, ['#fff', '#ffd23f']); c.restore();
+    if (!banner) return; banner.t += dt; if (banner.t > 1.9) { banner = null; return; }
+    c.save(); c.globalAlpha = Math.min(1, (1.9 - banner.t) * 3); c.shadowColor = 'rgba(20,10,5,.5)'; c.shadowBlur = 20; c.shadowOffsetY = 6;
+    K.caps(c, (L.hard ? 'hard shift · ' : '') + 'level ' + (li + 1), VW / 2, 150, 11, K.ED.gold2, 'center');
+    K.serif(c, banner.text, VW / 2, 230, 88, K.ED.paper, { align: 'center', rise: Math.min(1, banner.t * 1.6) });
+    c.restore();
   }
+  function demoScene() { const keep = { L, camX }; L = LEVELS[0]; camX = 0; drawRestaurant(); c.save(); c.translate(VW / 2, 380); c.scale(1.6, 1.6); const stack = [['#fff', 80, 10], ['#ff9ecf', 60, 40], ['#4dd2ff', 30, 40], ['#ffd23f', 50, 26], ['#3ccf6a', 18, 50]]; let yy = 0; c.rotate(Math.sin(t * 2.2) * 0.1); for (const [col, w, h] of stack) { yy -= h; c.rotate(Math.sin(t * 2.2 + yy) * 0.04); K.gloss(c, -w / 2, yy, w, h, col, { r: 6, shadow: false, lw: 3 }); } c.restore(); L = keep.L; camX = keep.camX; }
   function drawTitle() {
-    L = LEVELS[0]; camX = 0;
-    drawRestaurant();
-    c.fillStyle = 'rgba(14,6,40,.35)'; c.fillRect(0, 0, VW, VH);
-    c.save(); c.translate(VW / 2, 120 + Math.sin(t * 3) * 4); c.rotate(-0.05 + Math.sin(t * 1.7) * 0.03);
-    K.text(c, 'WOBBLE', 0, 0, 100, ['#fff7a8', '#ffb31a']); K.text(c, 'WAITER', 10, 90, 100, ['#c7f0ff', '#3db8ff']);
-    c.restore();
-    // wobbling demo stack
-    const sx = 180, sy = 380; c.save(); c.translate(sx, sy); c.rotate(Math.sin(t * 2.2) * 0.12);
-    const stack = [['#fff', 80, 10], ['#ff9ecf', 60, 40], ['#4dd2ff', 30, 40], ['#ffd23f', 50, 26], ['#3ccf6a', 18, 50]]; let yy = 0;
-    for (const [col, w, h] of stack) { yy -= h; c.rotate(Math.sin(t * 2.2 + yy) * 0.04); K.gloss(c, -w / 2, yy, w, h, col, { r: 6, shadow: false, lw: 3 }); }
-    c.restore();
-    ui.button('play', save.unlocked > 1 ? '▶ CONTINUE' : '▶ PLAY', VW / 2 - 150, 290, 300, 68, '#17d38c', { size: 32 });
-    // level select row
-    for (let i = 0; i < LEVELS.length; i++) {
-      const x = VW / 2 - 300 + i * 76, y = 384, open = i < save.unlocked;
-      ui.button('lvl' + i, open ? String(i + 1) : '🔒', x, y, 64, 54, open ? '#7a5cff' : '#4a4466', { size: 24 });
-      const st = save.stars[i] || 0; K.small(c, '★'.repeat(st) + '☆'.repeat(3 - st), x + 32, y + 76, 13, '#ffd23f');
-    }
-    ui.button('sound', save.on ? 'SOUND ON' : 'SOUND OFF', VW - 200, VH - 70, 180, 50, '#4d7bff', { size: 20 });
-    K.small(c, 'Carry the order to the table. Do NOT drop the food.', VW / 2, 500, 18, '#fff');
+    const total = Object.values(save.stars).reduce((a, b) => a + b, 0);
+    K.edTitle(c, {
+      t: screenT, VW, VH, ui, kicker: 'Honk Arcade · Physics · 12 levels', words: ['Wobble', 'Waiter'],
+      blurb: 'Carry a wobbly tower of food through a restaurant that hates you. Tilt the tray, dodge the chaos, stop at the table.',
+      scene: demoScene, caption: ['Next order', LEVELS[Math.min(save.unlocked, LEVELS.length) - 1].name],
+      primary: { id: 'play', label: save.unlocked > 1 ? 'Continue' : 'Play' },
+      secondary: [{ id: 'levels', label: 'All levels' }, { id: 'sound', label: save.on ? 'Sound on' : 'Sound off' }],
+      stats: [[total + '/36', 'stars'], [Math.max(0, save.unlocked - 1) + '', 'served'], [(save.unlocked > 8 ? 'Open' : 'Locked'), 'hard shift']]
+    });
+  }
+  function drawLevels() {
+    K.paperBg(c, VW, VH, t);
+    K.caps(c, 'Wobble Waiter · pick an order', 64, 70, 10, K.ED.ink2);
+    K.serif(c, 'The menu', 60, 150, 84, K.ED.ink, { rise: K.ramp(screenT, 0, 0.8) });
+    LEVELS.forEach((lv, i) => {
+      const col = i % 4, row = Math.floor(i / 4), x = 64 + col * 212, y = 190 + row * 104, open = i < save.unlocked;
+      const a = K.ramp(screenT, 0.1 + i * 0.03, 0.5); c.save(); c.globalAlpha = a * (open ? 1 : 0.45);
+      const hv = ui._hover('lvl' + i, x, y, 196, 88);
+      K.rr(c, x, y + (1 - a) * 20, 196, 88, 12); c.fillStyle = hv > 0.5 && open ? K.ED.ink : 'rgba(255,255,255,.35)'; c.fill(); c.strokeStyle = lv.hard ? K.ED.gold : K.ED.line; c.lineWidth = lv.hard ? 1.5 : 1; c.stroke();
+      const fg = hv > 0.5 && open ? K.ED.paper : K.ED.ink;
+      K.caps(c, (lv.hard ? 'hard · ' : '') + String(i + 1).padStart(2, '0'), x + 16, y + 26, 9, lv.hard ? K.ED.gold : K.ED.mute);
+      K.serif(c, lv.name, x + 14, y + 62, 30, fg);
+      const st = save.stars[i] || 0; K.caps(c, open ? '★'.repeat(st) + '☆'.repeat(3 - st) : 'locked', x + 182, y + 26, 10, K.ED.gold, 'right');
+      c.restore();
+      if (open) ui.btns.push({ id: 'lvl' + i, x, y, w: 196, h: 88 });
+    });
+    ui.link('back', '← Back', 64, VH - 28, 11);
   }
   function drawEnd(dt) {
     endT += dt;
-    c.fillStyle = 'rgba(14,6,40,' + Math.min(0.55, endT) + ')'; c.fillRect(0, 0, VW, VH);
-    const k = K.easeOutBack(Math.min(1, endT * 2.2));
-    c.save(); c.translate(VW / 2, VH / 2 - 30); c.scale(k, k);
-    K.rr(c, -250, -140, 500, 270, 32); const g = c.createLinearGradient(0, -140, 0, 130); g.addColorStop(0, '#fff'); g.addColorStop(1, '#fff2d6'); c.fillStyle = g; c.fill(); c.lineWidth = 6; c.strokeStyle = K.INK; c.stroke();
-    if (result.ok) {
-      K.text(c, result.stars === 3 ? 'PERFECT SERVICE!' : 'ORDER SERVED!', 0, -76, 44, ['#d1fff0', '#17d38c']);
-      for (let i = 0; i < 3; i++) { const on = i < result.stars, s = endT > 0.3 + i * 0.25 ? K.easeOutBack(Math.min(1, (endT - 0.3 - i * 0.25) * 4)) : 0; c.save(); c.translate(-80 + i * 80, -8); c.scale(s, s); K.text(c, '★', 0, 24, 70, on ? ['#fff7a8', '#ffb31a'] : ['#ddd', '#999'], { shine: false }); c.restore(); }
-      K.small(c, result.kept + ' of ' + result.total + ' items made it. ' + (result.stars === 3 ? 'Big tip!' : result.stars === 2 ? 'Decent tip.' : 'The customer is eating off the floor.'), 0, 70, 18, K.INK);
-    } else {
-      K.text(c, 'EVERYTHING BROKE', 0, -60, 44, ['#ffd1ec', '#ff4d6d']);
-      K.small(c, 'The manager would like a word.', 0, 0, 20, K.INK);
-      K.small(c, 'Tip: tilt the tray against the wobble, walk slower.', 0, 40, 16, K.INK);
-    }
-    c.restore();
-    if (endT > 0.7) {
-      if (result.ok && li + 1 < LEVELS.length) { ui.button('next', 'NEXT ▶', VW / 2 + 10, VH / 2 + 120, 210, 58, '#17d38c'); ui.button('retry', 'RETRY', VW / 2 - 220, VH / 2 + 120, 210, 58, '#7a5cff'); }
-      else { ui.button('retry', 'TRY AGAIN', VW / 2 - 220, VH / 2 + 120, 210, 58, '#17d38c'); ui.button('menu', 'MENU', VW / 2 + 10, VH / 2 + 120, 210, 58, '#7a5cff'); }
+    const ok = result.ok, b = K.edCard(c, VW, VH, endT, { kicker: (L.hard ? 'Hard shift · ' : '') + 'Level ' + (li + 1) + ' · ' + L.name, title: ok ? (result.stars === 3 ? 'Perfect' : 'Order') : 'Everything', title2: ok ? (result.stars === 3 ? 'service' : 'served') : 'broke', w: 560, h: 420 });
+    if (ok) K.edStats(c, b.x + 36, b.y + 300, b.w - 72, [['★'.repeat(result.stars) + '☆'.repeat(3 - result.stars), 'rating'], [result.kept + '/' + result.total, 'items saved'], [result.stars === 3 ? 'Big' : result.stars === 2 ? 'Fair' : 'None', 'tip']], endT);
+    else { c.save(); c.globalAlpha = K.ramp(endT, 0.3, 0.5); K.sans(c, 'The manager would like a word. Tip: tilt against the wobble, start and stop gently.', b.x + 36, b.y + 270, 15, K.ED.ink2, 'left', b.w - 72); c.restore(); }
+    if (endT > 0.5) {
+      if (ok && li + 1 < LEVELS.length) { ui.pill('next', 'Next order', b.x + 36, b.y + b.h - 78); ui.pill('retry', 'Retry', b.x + 250, b.y + b.h - 78, { kind: 'outline', size: 11 }); ui.pill('menu', 'Menu', b.x + 370, b.y + b.h - 78, { kind: 'outline', size: 11 }); }
+      else { ui.pill('retry', 'Try again', b.x + 36, b.y + b.h - 78); ui.pill('menu', 'Menu', b.x + 236, b.y + b.h - 78, { kind: 'outline', size: 11 }); }
     }
   }
   ui.bind(document.getElementById('c'), (id) => {
     A.unlock(); if (!id) return;
     if (A.ctx) A.tone('square', 700, A.t, 0.05, 0.1);
-    if (id === 'play') startLevel(Math.min(save.unlocked, LEVELS.length) - 1);
-    else if (id.startsWith('lvl')) { const n = +id.slice(3); if (n < save.unlocked) startLevel(n); }
+    if (id === 'play') go(Math.min(save.unlocked, LEVELS.length) - 1);
+    else if (id === 'levels') { state = 'levels'; screenT = 0; } else if (id === 'back') { state = 'title'; screenT = 0; }
+    else if (id.startsWith('lvl')) { const n = +id.slice(3); if (n < save.unlocked) go(n); }
     else if (id === 'sound') { save.on = !save.on; A.apply(); save.persist(); }
-    else if (id === 'next') startLevel(li + 1); else if (id === 'retry') startLevel(li);
-    else if (id === 'menu') { state = 'title'; A.music(null); } else if (id === 'resume') state = 'play';
+    else if (id === 'next') go(li + 1); else if (id === 'retry') go(li);
+    else if (id === 'menu') wipe.go('Wobble Waiter', () => { state = 'title'; screenT = 0; A.music(null); }); else if (id === 'resume') state = 'play';
   });
 
+  function go(n) { if (wipe.active) return; wipe.go(LEVELS[n].name, () => startLevel(n)); }
   // ---------- loop ----------
   let last = performance.now();
   function tick(dt) {
     if (state === 'play') { const n = Math.ceil(dt / (1 / 120)); for (let i = 0; i < n && state === 'play'; i++) step(dt / n); }
     parts.update(dt); pops.update(dt); shake = Math.max(0, shake - dt * 30);
-    pad.show(state === 'play'); keys.endFrame();
+    pad.show(state === 'play'); K.menuMode(state !== 'play'); keys.endFrame();
   }
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt; screenT += dt;
     tick(dt);
     S.begin(); ui.frame();
-    if (state === 'title') { drawTitle(); S.end(); return; }
+    if (state === 'title' || state === 'levels') { if (state === 'title') drawTitle(); else drawLevels(); wipe.draw(c, VW, VH, dt); S.end(); return; }
     c.save(); if (shake > 0) c.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
     drawRestaurant(); drawObstacles(); drawWaiter(); for (const it of items) if (!it.broken) drawItem(it);
     c.save(); c.translate(-camX, 0); c.restore();
@@ -452,8 +455,9 @@
     c.restore();
     K.vignette(c, VW, VH, 0.3);
     drawHUD(); drawBanner(dt);
-    if (state === 'pause') { c.fillStyle = 'rgba(14,6,40,.6)'; c.fillRect(0, 0, VW, VH); K.text(c, 'PAUSED', VW / 2, 200, 70, '#fff'); ui.button('resume', 'RESUME', VW / 2 - 120, 250, 240, 64, '#17d38c'); ui.button('menu', 'MENU', VW / 2 - 120, 330, 240, 54, '#7a5cff', { size: 22 }); }
+    if (state === 'pause') { pauseT += dt; const b = K.edCard(c, VW, VH, pauseT, { kicker: 'Paused', title: 'Hold that', title2: 'tray', w: 460, h: 300 }); ui.pill('resume', 'Resume', b.x + 36, b.y + 216); ui.pill('menu', 'Menu', b.x + 230, b.y + 216, { kind: 'outline', size: 11 }); } else pauseT = 0;
     if (state === 'end') drawEnd(dt);
+    wipe.draw(c, VW, VH, dt);
     S.end();
   }
   window.__ww = { get state() { return state; }, startLevel, sim(sec) { for (let i = 0; i < sec * 60; i++) { tick(1 / 60); if (state !== 'play') break; } }, get result() { return result; }, get waiter() { return waiter; }, get items() { return items; }, LEVELS };

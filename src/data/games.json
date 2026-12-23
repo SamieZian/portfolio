@@ -13,12 +13,12 @@
    "Platformer",
    "Puzzle"
   ],
-  "badge": "🔥 HOT",
-  "featBadge": "🔥 Rage game",
+  "badge": "Hot",
+  "featBadge": "Rage platformer",
   "featLine": "Every death leaves a body. Bodies are solid.",
   "title": "Trust Issues",
   "metaTitle": "Trust Issues: Troll Platformer Rage Game, Play Free Online",
-  "description": "Play Trust Issues free in your browser. A troll platformer rage game like Level Devil, with a twist: every death leaves a body, and bodies are solid. Use your corpses to cross spikes and hold buttons. 15 levels, works on mobile.",
+  "description": "Play Trust Issues free in your browser. A troll platformer rage game like Level Devil, with a twist: every death leaves a body, and bodies are solid. Use your corpses to cross spikes and hold buttons. 20 levels, works on mobile.",
   "tagline": "The troll platformer where your dead bodies are the solution.",
   "hero": "ti-hero.jpg",
   "og": "og-trust-issues.jpg",
@@ -34,7 +34,7 @@
    },
    {
     "heading": "Worlds",
-    "html": "<p><b>Don't Trust It</b> (levels 1 to 5): falling floors, surprise spikes, crushers and a door with commitment issues.<br> <b>Bodies Are Tools</b> (levels 6 to 10): bridges, buttons and step stools made of you.<br> <b>Trust No One</b> (levels 11 to 15): crumbling floors, fake exits, elevators and everything at once.</p>"
+    "html": "<p><b>Don't Trust It</b> (levels 1 to 5): falling floors, surprise spikes, crushers and a door with commitment issues.<br> <b>Bodies Are Tools</b> (levels 6 to 10): bridges, buttons and step stools made of you.<br> <b>Trust No One</b> (levels 11 to 15): crumbling floors, fake exits, elevators and everything at once.<br> <b>No Mercy</b> (levels 16 to 20): the hard world. Saws from both sides, longer body bridges, a door that runs back across the spikes, and one last lie.</p>"
    },
    {
     "heading": "Tips",
@@ -47,7 +47,7 @@
   ],
   "info": [
    "Genre: troll platformer, puzzle",
-   "Levels: 15 in 3 worlds",
+   "Levels: 20 in 4 worlds (incl. No Mercy)",
    "Devices: PC, phone, tablet",
    "Price: free"
   ]
@@ -67,8 +67,8 @@
    "Driving",
    "vs Bots"
   ],
-  "badge": "NEW",
-  "featBadge": "NEW",
+  "badge": "New",
+  "featBadge": "Battle royale",
   "featLine": "8 bumper cars. Last car honking wins.",
   "title": "Honk Royale",
   "metaTitle": "Honk Royale: Bumper Car Battle Royale Game, Play Free Online",
@@ -80,7 +80,7 @@
   "sections": [
    {
     "heading": "About the game",
-    "html": "<p>Honk Royale is a free bumper car battle royale you play right in your browser. Eight cars spawn on a floating roundabout. Ram your rivals, blast them with your horn and push them off the edge. The arena shrinks every second, so nobody can hide for long.</p><p>Grab power-ups as they appear: <b>Turbo</b> for a burst of speed, <b>Chonk</b> to become a heavy, hard to push car, and <b>Mega Honk</b> for a horn blast that clears the area. The last car on the platform wins a crown.</p> <div class=\"shots\"> <img src=\"/games/img/hr-shot2.jpg\" width=\"1200\" height=\"675\" alt=\"Honk Royale title screen\" loading=\"lazy\"><img src=\"/games/img/hr-card.jpg\" width=\"1200\" height=\"675\" alt=\"Bumper cars bonking on the roundabout\" loading=\"lazy\"> </div>"
+    "html": "<p>Honk Royale is a free bumper car battle royale you play right in your browser. Eight cars spawn on a floating roundabout. Ram your rivals, blast them with your horn and push them off the edge. The arena shrinks every second, so nobody can hide for long.</p><p>Grab power-ups as they appear: <b>Turbo</b> for a burst of speed, <b>Chonk</b> to become a heavy, hard to push car, and <b>Mega Honk</b> for a horn blast that clears the area. The last car on the platform wins a crown. Pick <b>Chill</b>, <b>Normal</b> or <b>Brutal</b>: Brutal bots are aggressive, honk more and the arena shrinks faster.</p> <div class=\"shots\"> <img src=\"/games/img/hr-shot2.jpg\" width=\"1200\" height=\"675\" alt=\"Honk Royale title screen\" loading=\"lazy\"><img src=\"/games/img/hr-card.jpg\" width=\"1200\" height=\"675\" alt=\"Bumper cars bonking on the roundabout\" loading=\"lazy\"> </div>"
    },
    {
     "heading": "How to play",
@@ -117,8 +117,8 @@
    "Versus",
    "Physics"
   ],
-  "badge": "2P",
-  "featBadge": "2 PLAYER",
+  "badge": "2 players",
+  "featBadge": "2 players",
   "featLine": "Push your rival out of the ring. With your nose.",
   "title": "Sneeze Sumo",
   "metaTitle": "Sneeze Sumo: 2 Player Sumo Game, Play Free Online",
@@ -130,7 +130,7 @@
   "sections": [
    {
     "heading": "About the game",
-    "html": "<p>Sneeze Sumo is a free sumo game where you can only push by sneezing. Hold your sneeze button to charge it up (ah... ah... AHH...) and let go to blast your opponent across the ring. But careful: every sneeze also knocks you backward.</p><p>Play against the CPU on Easy, Normal or Hard, or grab a friend and play <b>2 players on one keyboard</b>. Flowers drift down from above: grab one for a MEGA sneeze. First to win 3 rounds is the champion.</p> <div class=\"shots\"> <img src=\"/games/img/ss-shot2.jpg\" width=\"1200\" height=\"675\" alt=\"Sneeze Sumo title screen\" loading=\"lazy\"><img src=\"/games/img/ss-card.jpg\" width=\"1200\" height=\"675\" alt=\"A sumo wrestler sneezing at his rival\" loading=\"lazy\"> </div>"
+    "html": "<p>Sneeze Sumo is a free sumo game where you can only push by sneezing. Hold your sneeze button to charge it up (ah... ah... AHH...) and let go to blast your opponent across the ring. But careful: every sneeze also knocks you backward.</p><p>Play against the CPU on Easy, Normal, Hard or Nightmare (on Hard and Nightmare the ring shrinks), or grab a friend and play <b>2 players on one keyboard</b>. Flowers drift down from above: grab one for a MEGA sneeze. First to win 3 rounds is the champion.</p> <div class=\"shots\"> <img src=\"/games/img/ss-shot2.jpg\" width=\"1200\" height=\"675\" alt=\"Sneeze Sumo title screen\" loading=\"lazy\"><img src=\"/games/img/ss-card.jpg\" width=\"1200\" height=\"675\" alt=\"A sumo wrestler sneezing at his rival\" loading=\"lazy\"> </div>"
    },
    {
     "heading": "How to play",
@@ -167,12 +167,12 @@
    "Balance",
    "Skill"
   ],
-  "badge": "NEW",
-  "featBadge": "NEW",
+  "badge": "New",
+  "featBadge": "Physics",
   "featLine": "Deliver the order. Do not drop the cake.",
   "title": "Wobble Waiter",
   "metaTitle": "Wobble Waiter: Physics Balance Game, Play Free Online",
-  "description": "Play Wobble Waiter free: carry a wobbly stack of food through a chaotic restaurant without dropping it. Physics balance game with 8 levels. No download.",
+  "description": "Play Wobble Waiter free: carry a wobbly stack of food through a chaotic restaurant without dropping it. Physics balance game with 12 levels. No download.",
   "tagline": "Carry the order to the table. Do NOT drop the food.",
   "hero": "ww-hero.jpg",
   "og": "og-wobble-waiter.jpg",
@@ -197,7 +197,7 @@
   ],
   "info": [
    "Genre: physics, balance",
-   "Levels: 8",
+   "Levels: 12 (incl. 4 hard shift levels)",
    "Stars: up to 3 per level",
    "Devices: PC, phone, tablet",
    "Price: free"
@@ -236,7 +236,7 @@
    },
    {
     "heading": "Ways to earn",
-    "html": "<ul> <li>Fares: longer trips pay more, and fast trips get a time bonus.</li> <li>Happy riders tip. Match your driving to the passenger.</li> <li>Chaos combo: smash props one after another for a cash multiplier.</li> <li>BIG AIR and DRIFT bonuses for showing off.</li> <li>Bumping into people costs a small \"oops\" fee. Honk first!</li> </ul> <p>Spend your cash in the <b>Garage</b> on new paint jobs. Your best shift is saved on this device. Prefer no clock? Pick <b>Free Roam</b> and just explore.</p>"
+    "html": "<ul> <li>Fares: longer trips pay more, and fast trips get a time bonus.</li> <li>Happy riders tip. Match your driving to the passenger.</li> <li>Chaos combo: smash props one after another for a cash multiplier.</li> <li>BIG AIR and DRIFT bonuses for showing off.</li> <li>Bumping into people costs a small \"oops\" fee. Honk first!</li> </ul> <p>Spend your cash in the <b>Garage</b> on new paint jobs. Your best shift is saved on this device. Prefer no clock? Pick <b>Free Roam</b> and just explore. Want a challenge? <b>Rush hour</b> is the hard mode: 2.5 minutes, grumpier riders, double fees and 1.5x pay.</p>"
    },
    {
     "heading": "FAQ",
@@ -286,6 +286,10 @@
    {
     "heading": "Worlds and levels",
     "html": "<p><b>Gully Lanes</b> (levels 1 to 10): city streets, potholes, speed breakers, cows and your first jumps.<br> <b>Ghat Roads</b> (levels 11 to 20): steep hills, broken bridges, big valley jumps and an uncle riding on the roof. Unlocks at 12 stars.<br> <b>Monsoon Madness</b> (levels 21 to 30): wet roads, strong wind and everything at once. Unlocks at 30 stars.</p> <p>There is also a <b>Daily Ride</b>: a new road every day, the same for everyone. Finish it and share your time to challenge friends. Every level also saves a <b>ghost</b> of your best run, so you can race yourself.</p>"
+   },
+   {
+    "heading": "Hard mode",
+    "html": "<p>Beat the game already? Turn on <b>Hard</b> from the top of the main menu. Passengers get scared much faster, so every bump, landing and skid counts.</p>"
    },
    {
     "heading": "Tips for 3 stars",

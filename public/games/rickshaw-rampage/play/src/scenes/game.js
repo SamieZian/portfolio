@@ -40,6 +40,9 @@ RR.GameScene = class extends Phaser.Scene {
 
     this.vehicle = new RR.Vehicle(this, d.startX, d.startY - 52, { passengers: this.level.passengers, roof: this.level.roof });
     this.vehicle.fearScale = (this.level.world || 1) === 1 ? (this.level.id <= 5 ? 0.5 : 0.65) : [0, 0.65, 0.88, 1][this.level.world];
+    // Hard mode: passengers scare much faster
+    let hard = RR.Save.data.hard; try { if (hard == null) hard = localStorage.getItem('rr_hard') === '1'; } catch (e) {}
+    if (hard) this.vehicle.fearScale *= 1.6;
     this.vehicle.sync();
     this.ghost = RR.Save.getGhost(this.level.id);
     if (this.ghost && !this.botMode) this.ghostSprite = this.add.image(0, 0, 'ghost_rk').setScale(1 / RR.R).setDepth(8).setAlpha(0.45);

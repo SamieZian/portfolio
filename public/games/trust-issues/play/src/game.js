@@ -5,7 +5,8 @@
   const WORLDS = [
     { name: "Don't Trust It", sky: ['#ff6fb5', '#4b1d8c'], tile: '#2a1450', top: '#ffd23f', glow: '#ff4dd8', far: '#ff9ad5' },
     { name: 'Bodies Are Tools', sky: ['#22d3c5', '#0b2a5b'], tile: '#0c1e3d', top: '#7cff6b', glow: '#3df5ff', far: '#9ff7ff' },
-    { name: 'Trust No One', sky: ['#ff8a3d', '#5a0f6e'], tile: '#260b3a', top: '#ff4d8d', glow: '#ff7a3d', far: '#ffc08a' }
+    { name: 'Trust No One', sky: ['#ff8a3d', '#5a0f6e'], tile: '#260b3a', top: '#ff4d8d', glow: '#ff7a3d', far: '#ffc08a' },
+    { name: 'No Mercy', sky: ['#ff4d5e', '#1a0208'], tile: '#170610', top: '#ff3d5a', glow: '#ff6b6b', far: '#ffb0b8', hard: true }
   ];
   const DEATH_LINES = ['Oof.', 'Skill issue.', 'Trust no floor.', 'That was rude.', 'Again?', 'Classic.', 'The level is laughing.', 'Bonk.', 'Your body might be useful.', 'Worth it?', 'Speedrun of dying.', 'Nice try.'];
   const CAUSE_LINES = { spike: ['Pointy!', 'Ouch, pointy.'], fall: ['Bye!', 'Long way down.'], squish: ['Pancake!', 'Flat. Very flat.'], saw: ['Sliced.', 'Bzzzt.'], fake: ['LOL. Fake door.'] };
@@ -68,13 +69,13 @@
   }
   function onKey(code) {
     if (code === 'KeyM') { save.on = !save.on; A.set({ on: save.on }); persist(); return; }
-    if (state === 'title') { if (code === 'Enter' || code === 'Space') { A.play('click'); startLevel(Math.min(save.unlocked, LEVELS.length) - 1); } if (code === 'KeyL') state = 'levels'; return; }
+    if (state === 'title') { if (code === 'Enter' || code === 'Space') { A.play('click'); go(Math.min(save.unlocked, LEVELS.length) - 1); } if (code === 'KeyL') { state = 'levels'; screenT = 0; } return; }
     if (state === 'levels') {
       if (code === 'ArrowRight') menuSel = Math.min(LEVELS.length - 1, menuSel + 1);
       if (code === 'ArrowLeft') menuSel = Math.max(0, menuSel - 1);
       if (code === 'ArrowDown') menuSel = Math.min(LEVELS.length - 1, menuSel + 5);
       if (code === 'ArrowUp') menuSel = Math.max(0, menuSel - 5);
-      if ((code === 'Enter' || code === 'Space') && menuSel < save.unlocked) startLevel(menuSel);
+      if ((code === 'Enter' || code === 'Space') && menuSel < save.unlocked) go(menuSel);
       if (code === 'Escape') state = 'title';
       return;
     }
@@ -86,9 +87,9 @@
     }
     if (state === 'pause') { if (code === 'Escape' || code === 'KeyP' || code === 'Enter') state = 'play'; if (code === 'KeyQ') { state = 'title'; A.music(false); } return; }
     if (state === 'clear' && clearT > 0.6 && (code === 'Enter' || code === 'Space')) nextLevel();
-    if (state === 'end' && (code === 'Enter' || code === 'Space')) state = 'title';
+    if (state === 'end' && (code === 'Enter' || code === 'Space')) { state = 'title'; screenT = 0; }
   }
-  function nextLevel() { if (levelIdx + 1 < LEVELS.length) startLevel(levelIdx + 1); else { state = 'end'; A.music(false); } }
+  function nextLevel() { if (levelIdx + 1 < LEVELS.length) startLevel(levelIdx + 1); else { state = 'end'; screenT = 0; A.music(false); } }
 
   // ---------- particles ----------
   function burst(x, y, n, color, sp, life, grav) {
@@ -284,12 +285,13 @@
     cx.restore();
   }
   function bubble(text, x, y, alpha) {
-    cx.save(); cx.globalAlpha = alpha; cx.font = '18px "Fredoka", sans-serif';
-    const w = cx.measureText(text).width + 34;
-    rr(x - w / 2, y - 22, w, 40, 14); cx.fillStyle = '#fff'; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = INK; cx.stroke();
-    cx.beginPath(); cx.moveTo(x - 8, y + 17); cx.lineTo(x - 18, y + 30); cx.lineTo(x + 4, y + 17); cx.fill(); cx.stroke();
-    cx.fillStyle = '#fff'; cx.fillRect(x - 10, y + 14, 16, 5);
-    cx.fillStyle = INK; cx.textAlign = 'center'; cx.fillText(text, x, y + 4);
+    cx.save(); cx.globalAlpha = alpha; cx.font = 'italic 26px "Instrument Serif", Georgia, serif';
+    const w = cx.measureText(text).width + 44;
+    cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = 18; cx.shadowOffsetY = 6;
+    rr(x - w / 2, y - 24, w, 46, 23); cx.fillStyle = K.ED.paper; cx.fill(); cx.shadowColor = 'transparent';
+    cx.beginPath(); cx.moveTo(x - 10, y + 20); cx.lineTo(x - 20, y + 34); cx.lineTo(x + 4, y + 20); cx.fill();
+    cx.fillStyle = K.ED.gold; cx.beginPath(); cx.arc(x - w / 2 + 20, y - 1, 3, 0, 7); cx.fill();
+    cx.fillStyle = K.ED.ink; cx.textAlign = 'center'; cx.fillText(text, x + 6, y + 8);
     cx.restore();
   }
 
@@ -375,20 +377,19 @@
 
   function drawHUD(dt) {
     counterBump = Math.max(0, counterBump - dt * 3);
-    txt('LEVEL ' + (levelIdx + 1), 22, 34, 22, '#fff', 'left');
-    txt(LEVELS[levelIdx].name, 23, 56, 16, '#ffd23f', 'left');
+    const L = LEVELS[levelIdx], E = K.ED;
+    K.chip(cx, 18, 16, (L.hard ? 'no mercy · ' : '') + 'level ' + String(levelIdx + 1).padStart(2, '0'), L.name);
     // death counter (the star of the show)
-    const s = 1 + counterBump * 0.5;
-    cx.save(); cx.translate(VW - 70, 36); cx.scale(s, s);
-    drawSkull(-44, 0); txt(String(levelDeaths), 6, 12, 32, counterBump > 0 ? '#ff4d6d' : '#fff', 'left');
+    const s = 1 + counterBump * 0.35;
+    cx.save(); cx.translate(VW - 18, 16); cx.scale(s, s); cx.translate(-(VW - 18), -16);
+    K.chip(cx, VW - 18, 16, 'deaths', String(levelDeaths), { align: 'right', color: counterBump > 0 ? '#c2412d' : E.ink, vs: 34 });
     cx.restore();
     const tm = levelTime;
-    txt(Math.floor(tm / 60) + ':' + String(Math.floor(tm % 60)).padStart(2, '0') + '   bodies ' + sim.corpses.length, VW - 22, 74, 15, '#fff', 'right');
-    // level voice
+    K.caps(cx, Math.floor(tm / 60) + ':' + String(Math.floor(tm % 60)).padStart(2, '0') + '  ·  bodies ' + sim.corpses.length, VW - 22, 94, 9, 'rgba(255,255,255,.85)', 'right');
     const say = sim.says[sim.says.length - 1];
     if (say) bubble(say.text, VW / 2, 92, Math.min(1, say.age * 6, (say.t - say.age) * 4));
-    if (deathLineT > 0) { deathLineT -= dt; const k = Math.min(1, deathLineT * 3); cx.save(); cx.globalAlpha = k; txt(deathLine, VW / 2, VH / 2 - 40 - (1.4 - deathLineT) * 20, 46, '#fff'); cx.restore(); }
-    if (levelIdx === 0 && levelDeaths === 0 && sim.attemptT < 6) { cx.save(); cx.globalAlpha = Math.min(1, (6 - sim.attemptT)); cx.font = '16px "Fredoka", sans-serif'; cx.textAlign = 'center'; cx.fillStyle = INK; cx.fillText(document.body.classList.contains('touch') ? 'Use the buttons to move and jump' : 'Arrows / WASD to move · Space to jump · R restart · C clear bodies', VW / 2, VH - 26); cx.restore(); }
+    if (deathLineT > 0) { deathLineT -= dt; const k = Math.min(1, deathLineT * 3); cx.save(); cx.globalAlpha = k; cx.shadowColor = 'rgba(0,0,0,.5)'; cx.shadowBlur = 18; K.serif(cx, deathLine, VW / 2, VH / 2 - 30, 72, E.paper, { align: 'center', upper: false, italic: true, rise: Math.min(1, (1.4 - deathLineT) * 4) }); cx.restore(); }
+    if (levelIdx === 0 && levelDeaths === 0 && sim.attemptT < 6) { cx.save(); cx.globalAlpha = Math.min(1, (6 - sim.attemptT)); K.caps(cx, document.body.classList.contains('touch') ? 'use the buttons to move and jump' : 'arrows / wasd move · space jump · r restart · c clear bodies', VW / 2, VH - 22, 10, 'rgba(255,255,255,.9)', 'center'); cx.restore(); }
   }
   function drawSkull(x, y) {
     cx.save(); cx.translate(x, y);
@@ -397,114 +398,98 @@
     cx.fillStyle = INK; cx.beginPath(); cx.arc(-5, -1, 3.6, 0, 7); cx.arc(5, -1, 3.6, 0, 7); cx.fill();
     cx.restore();
   }
-  function button(label, x, y, w, h, color, id) {
-    const hover = mouse.x > x && mouse.x < x + w && mouse.y > y && mouse.y < y + h;
-    cx.save(); rr(x, y + 6, w, h, 14); cx.fillStyle = INK; cx.fill();
-    rr(x, y + (hover ? 2 : 0), w, h, 14); cx.fillStyle = color; cx.fill(); cx.lineWidth = 3.5; cx.strokeStyle = INK; cx.stroke();
-    txt(label, x + w / 2, y + h / 2 + 9 + (hover ? 2 : 0), 26, '#fff');
-    cx.restore();
-    buttons.push({ x, y, w, h, id });
+  const ui = new K.EdUI({ ctx: cx, toView: (e) => toView(e) }); K.grain();
+  let screenT = 0, pauseT = 0; const wipe = new K.Wipe();
+  function demoScene() {
+    const keepS = sim, keepW = world, keepP = pv;
+    if (!window.__tiDemo) { const d = new Sim(LEVELS[9]); d.corpses = [[13.2, 12.6], [16.4, 12.6], [19.6, 12.6]].map(([x, y], i) => ({ x: x * T, y: y * T, w: 20, h: 26, isCorpse: true, n: i + 3, vx: 0, vy: 0 })); d.p.x = 8 * T; window.__tiDemo = d; }
+    sim = window.__tiDemo; world = WORLDS[1];
+    drawBg(t); drawLevel(t); drawHero(sim.p.x, sim.p.y, 20, 26, { lookX: 1, run: t * 10, sx: 1, sy: 1 });
+    sim = keepS; world = keepW; pv = keepP;
   }
-  let buttons = [];
-
-  // ---------- screens ----------
-  function drawTitle(t) {
-    world = WORLDS[0]; drawBg(t);
-    // floor with a troll tile that keeps dropping
-    cx.fillStyle = world.tile; cx.fillRect(0, 470, VW, 120); cx.fillStyle = world.top; cx.fillRect(0, 470, VW, 6);
-    const drop = (t % 4) > 2.6 ? ((t % 4) - 2.6) ** 2 * 300 : 0;
-    cx.fillStyle = world.sky[1]; cx.fillRect(780, 470, 60, 120);
-    cx.fillStyle = world.tile; cx.fillRect(780, 470 + drop, 60, 120); cx.fillStyle = world.top; cx.fillRect(780, 470 + drop, 60, 6);
-    cx.strokeStyle = INK; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(0, 470); cx.lineTo(VW, 470); cx.stroke();
-    // logo
-    const L1 = 'TRUST', L2 = 'ISSUES';
-    for (let i = 0; i < L1.length; i++) txt(L1[i], 300 + i * 72, 150 + Math.sin(t * 3 + i) * 5, 92, '#ffd23f');
-    for (let i = 0; i < L2.length; i++) txt(L2[i], 270 + i * 72, 245 + Math.sin(t * 3 + i + 2) * 5, 92, '#ff4d6d');
-    K.small(cx, 'Every death leaves a body. Bodies are solid. Trust nothing.', VW / 2, 292, 20, '#fff');
-    // hero + some bodies
-    drawHero(120, 444, 20, 26, { dead: true, n: 3, rot: -0.1 }); drawHero(146, 444, 20, 26, { dead: true, n: 7, rot: 0.08 }); drawHero(133, 418, 20, 26, { dead: true, n: 12 });
-    const hy = 444 - Math.abs(Math.sin(t * 4)) * 26;
-    drawHero(700, hy, 20, 26, { sx: 1.6, sy: 1.6, lookX: 1.2, run: t * 12, air: hy < 443 });
-    buttons = [];
-    button(save.unlocked > 1 ? '▶ CONTINUE' : '▶ PLAY', VW / 2 - 130, 318, 260, 58, '#17b890', 'play');
-    button('LEVELS', VW / 2 - 130, 388 - 4, 125, 46, '#5a4e8c', 'levels');
-    button(save.on ? 'SOUND ON' : 'SOUND OFF', VW / 2 + 5, 388 - 4, 125, 46, '#4e8cff', 'sound');
-    cx.font = '14px "Fredoka", sans-serif'; cx.fillStyle = '#fff'; cx.textAlign = 'center';
-    if (save.totalDeaths) cx.fillText('Total deaths so far: ' + save.totalDeaths, VW / 2, 505);
+  function drawTitle(tt) {
+    const totalBest = Object.values(save.best).reduce((a, b) => a + b, 0);
+    K.edTitle(cx, {
+      t: screenT, VW, VH, ui, kicker: 'Honk Arcade · Rage platformer · 20 levels', words: ['Trust', 'Issues'],
+      blurb: 'Every death leaves a body, and bodies are solid. The floor lies, the door runs and your corpses are the solution.',
+      scene: demoScene, caption: ['Up next', LEVELS[Math.min(save.unlocked, LEVELS.length) - 1].name],
+      primary: { id: 'play', label: save.unlocked > 1 ? 'Continue' : 'Play' },
+      secondary: [{ id: 'levels', label: 'All levels' }, { id: 'sound', label: save.on ? 'Sound on' : 'Sound off' }, { id: 'music', label: save.music ? 'Music on' : 'Music off' }],
+      stats: [[String(save.totalDeaths || 0), 'deaths ever'], [Math.max(0, save.unlocked - 1) + '/20', 'cleared'], [save.unlocked > 15 ? 'Open' : 'Locked', 'no mercy']]
+    });
   }
-  function drawLevels(t) {
-    world = WORLDS[0]; drawBg(t); buttons = [];
-    txt('PICK A LEVEL', VW / 2, 70, 48, '#ffd23f');
-    for (let w = 0; w < 3; w++) {
-      cx.font = '18px "Lilita One", sans-serif'; cx.textAlign = 'left'; cx.fillStyle = INK; cx.fillText(WORLDS[w].name, 170, 120 + w * 120);
+  function drawLevels(tt) {
+    K.paperBg(cx, VW, VH, tt);
+    K.caps(cx, 'Trust Issues · pick a level', 64, 62, 10, K.ED.ink2);
+    K.serif(cx, 'Choose your', 60, 130, 70, K.ED.ink, { rise: K.ramp(screenT, 0, 0.8) });
+    cx.save(); cx.font = '70px "Instrument Serif", Georgia, serif'; const cw = cx.measureText('CHOOSE YOUR').width; cx.restore(); K.serif(cx, 'suffering', 60 + cw + 18, 130, 70, K.ED.gold, { rise: K.ramp(screenT, 0.1, 0.8), italic: true, upper: false });
+    for (let w = 0; w < 4; w++) {
+      const y = 168 + w * 84;
+      K.caps(cx, WORLDS[w].name, 64, y + 40, 10, WORLDS[w].hard ? '#b5452f' : K.ED.mute);
       for (let i = 0; i < 5; i++) {
-        const n = w * 5 + i, x = 170 + i * 128, y = 132 + w * 120, open = n < save.unlocked;
-        const hover = mouse.x > x && mouse.x < x + 110 && mouse.y > y && mouse.y < y + 80;
-        rr(x, y + 5, 110, 80, 14); cx.fillStyle = INK; cx.fill();
-        rr(x, y + (hover && open ? 2 : 0), 110, 80, 14); cx.fillStyle = open ? (menuSel === n ? '#ffd23f' : '#fffaf0') : '#bdb6d6'; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = INK; cx.stroke();
-        txt(open ? String(n + 1) : '🔒', x + 55, y + 40, open ? 34 : 26, open ? INK : '#fff', 'center', false);
-        if (save.best[n] != null) { cx.font = '13px "Fredoka", sans-serif'; cx.fillStyle = INK; cx.textAlign = 'center'; cx.fillText('☠ ' + save.best[n] + ' best', x + 55, y + 66); }
-        if (open) buttons.push({ x, y, w: 110, h: 80, id: 'lvl' + n });
+        const n = w * 5 + i, x = 250 + i * 132, open = n < save.unlocked, a = K.ramp(screenT, 0.1 + n * 0.02, 0.5);
+        cx.save(); cx.globalAlpha = a * (open ? 1 : 0.4);
+        const hv = ui._hover('lvl' + n, x, y, 120, 70);
+        rr(x, y + (1 - a) * 16, 120, 70, 12); cx.fillStyle = hv > 0.5 && open ? K.ED.ink : 'rgba(255,255,255,.35)'; cx.fill();
+        cx.strokeStyle = WORLDS[w].hard ? '#b5452f' : K.ED.line; cx.lineWidth = 1; cx.stroke();
+        const fg = hv > 0.5 && open ? K.ED.paper : K.ED.ink;
+        K.serif(cx, String(n + 1).padStart(2, '0'), x + 12, y + 48, 40, fg, { upper: false });
+        K.caps(cx, open ? (save.best[n] != null ? '☠ ' + save.best[n] : 'new') : 'locked', x + 108, y + 22, 9, WORLDS[w].hard ? '#b5452f' : K.ED.gold, 'right');
+        cx.restore();
+        if (open) ui.btns.push({ id: 'lvl' + n, x, y, w: 120, h: 70 });
       }
     }
-    button('‹ BACK', 30, VH - 80, 140, 50, '#5a4e8c', 'back');
+    ui.link('back', '← Back', 64, VH - 24, 11);
   }
-  function drawClear(dt, t) {
+  function drawClear(dt, tt) {
     clearT += dt;
-    cx.fillStyle = 'rgba(27,18,51,' + Math.min(0.55, clearT) + ')'; cx.fillRect(0, 0, VW, VH);
-    const k = Math.min(1, clearT * 3), y = 120 + (1 - k) * 60;
-    cx.save(); cx.globalAlpha = k;
-    rr(VW / 2 - 230, y, 460, 300, 26); cx.fillStyle = '#fffaf0'; cx.fill(); cx.lineWidth = 5; cx.strokeStyle = INK; cx.stroke();
-    txt('LEVEL CLEAR!', VW / 2, y + 62, 46, '#17b890');
-    drawSkull(VW / 2 - 70, y + 110); txt(String(levelDeaths), VW / 2 - 40, y + 124, 44, '#ff4d6d', 'left');
-    cx.font = '18px "Fredoka", sans-serif'; cx.fillStyle = INK; cx.textAlign = 'center';
-    cx.fillText(levelDeaths === 1 ? 'death' : 'deaths', VW / 2 + 40, y + 120);
-    let roast = ROASTS[0][1]; for (const [n, s] of ROASTS) if (levelDeaths >= n) roast = s;
-    cx.fillText(roast, VW / 2, y + 168);
-    cx.font = '14px "Fredoka", sans-serif'; cx.fillText('Time ' + levelTime.toFixed(1) + 's   ·   Best: ' + (save.best[levelIdx] != null ? save.best[levelIdx] + ' deaths' : '-'), VW / 2, y + 196);
-    cx.restore();
-    buttons = [];
-    if (clearT > 0.5) button(levelIdx + 1 < LEVELS.length ? 'NEXT ▶' : 'FINISH ▶', VW / 2 - 100, y + 218, 200, 54, '#17b890', 'next');
+    let roast = ROASTS[0][1]; for (const [n, r] of ROASTS) if (levelDeaths >= n) roast = r;
+    const L = LEVELS[levelIdx];
+    const b = K.edCard(cx, VW, VH, clearT, { kicker: (L.hard ? 'No mercy · ' : '') + 'Level ' + (levelIdx + 1) + ' · ' + L.name, title: 'Level', title2: 'clear', w: 560, h: 430 });
+    cx.save(); cx.globalAlpha = K.ramp(clearT, 0.3, 0.5); K.serif(cx, roast, b.x + 36, b.y + 232, 30, K.ED.ink2, { upper: false, italic: true }); cx.restore();
+    K.edStats(cx, b.x + 36, b.y + 318, b.w - 72, [[levelDeaths, levelDeaths === 1 ? 'death' : 'deaths'], [levelTime.toFixed(1) + 's', 'time'], [save.best[levelIdx] != null ? save.best[levelIdx] : '-', 'best']], clearT);
+    if (clearT > 0.5) { ui.pill('next', levelIdx + 1 < LEVELS.length ? 'Next level' : 'Finish', b.x + 36, b.y + b.h - 74); ui.pill('menu', 'Menu', b.x + 250, b.y + b.h - 74, { kind: 'outline', size: 11 }); }
   }
-  function drawEnd(t) {
-    world = WORLDS[2]; drawBg(t); buttons = [];
+  function drawEnd(tt) {
+    K.paperBg(cx, VW, VH, tt);
     const total = Object.values(save.best).reduce((a, b) => a + b, 0);
-    txt('YOU ESCAPED!', VW / 2, 120, 64, '#ffd23f');
-    cx.font = '22px "Fredoka", sans-serif'; cx.textAlign = 'center'; cx.fillStyle = INK;
-    cx.fillText('All 15 levels done. Your best runs add up to ' + total + ' deaths.', VW / 2, 180);
-    cx.fillText('Total bodies left behind, ever: ' + save.totalDeaths, VW / 2, 214);
-    for (let i = 0; i < Math.min(40, save.totalDeaths); i++) drawHero(80 + (i % 20) * 40, 300 + Math.floor(i / 20) * 30, 20, 26, { dead: true, n: i + 1, rot: Math.sin(i) * 0.1 });
-    button('SHARE', VW / 2 - 210, 400, 200, 56, '#4e8cff', 'share');
-    button('MENU', VW / 2 + 10, 400, 200, 56, '#5a4e8c', 'menu');
+    K.goldSun(cx, 720, 250, 170, tt);
+    K.caps(cx, 'Trust Issues · all 20 levels', 64, 90, 10, K.ED.ink2);
+    K.serif(cx, 'You', 60, 200, 110, K.ED.ink, { rise: K.ramp(screenT, 0, 0.8) });
+    K.serif(cx, 'escaped', 60, 300, 110, K.ED.gold, { rise: K.ramp(screenT, 0.1, 0.8) });
+    K.edStats(cx, 64, 420, 420, [[total, 'best-run deaths'], [save.totalDeaths || 0, 'bodies ever'], ['20/20', 'levels']], screenT);
+    for (let i = 0; i < Math.min(24, save.totalDeaths || 0); i++) drawHero(600 + (i % 8) * 34, 330 + Math.floor(i / 8) * 30, 20, 26, { dead: true, n: i + 1, rot: Math.sin(i) * 0.1 });
+    ui.pill('share', 'Share', 64, 470); ui.pill('menu', 'Menu', 240, 470, { kind: 'outline', size: 11 });
   }
   function drawPause() {
-    cx.fillStyle = 'rgba(27,18,51,.55)'; cx.fillRect(0, 0, VW, VH); buttons = [];
-    txt('PAUSED', VW / 2, 170, 64, '#ffd23f');
-    button('RESUME', VW / 2 - 110, 210, 220, 56, '#17b890', 'resume');
-    button(save.on ? 'SOUND ON' : 'SOUND OFF', VW / 2 - 110, 280, 220, 50, '#4e8cff', 'sound');
-    button(save.music ? 'MUSIC ON' : 'MUSIC OFF', VW / 2 - 110, 344, 220, 50, '#ff9f1c', 'music');
-    button('QUIT', VW / 2 - 110, 408, 220, 50, '#5a4e8c', 'quit');
+    pauseT += 1 / 60;
+    const b = K.edCard(cx, VW, VH, pauseT, { kicker: 'Paused', title: 'Catch your', title2: 'breath', w: 480, h: 320 });
+    ui.pill('resume', 'Resume', b.x + 36, b.y + 230);
+    ui.link('sound', save.on ? 'Sound on' : 'Sound off', b.x + 230, b.y + 262, 10);
+    ui.link('music', save.music ? 'Music on' : 'Music off', b.x + 330, b.y + 262, 10);
+    ui.link('quit', 'Quit', b.x + 430, b.y + 262, 10);
   }
   function share() {
     const total = Object.values(save.best).reduce((a, b) => a + b, 0);
-    const text = `I escaped Trust Issues with ${total} deaths. The floor lies. Can you do better? ${location.origin}/games/trust-issues/`;
+    const text = `I escaped all 20 levels of Trust Issues with ${total} deaths. The floor lies. Can you do better? ${location.origin}/games/trust-issues/`;
     if (navigator.share) navigator.share({ text }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => popup('Copied!', VW / 2, 380, '#fff', 26));
   }
   // pointer for menus
   function toView(e) { return { x: (e.clientX - offX) / scale, y: (e.clientY - offY) / scale }; }
-  cv.addEventListener('pointermove', (e) => { const v = toView(e); mouse.x = v.x; mouse.y = v.y; });
+  cv.addEventListener('pointermove', (e) => { const v = toView(e); mouse.x = v.x; mouse.y = v.y; ui.mouse.x = v.x; ui.mouse.y = v.y; });
   cv.addEventListener('pointerdown', (e) => {
-    A.unlock(); const v = toView(e); mouse.x = v.x; mouse.y = v.y;
-    const b = buttons.find(b => v.x > b.x && v.x < b.x + b.w && v.y > b.y && v.y < b.y + b.h);
+    A.unlock(); const v = toView(e); mouse.x = v.x; mouse.y = v.y; ui.mouse.x = v.x; ui.mouse.y = v.y;
+    const b = ui.hit(v);
     if (!b) { if (state === 'play' && document.body.classList.contains('touch') && v.y < 80 && v.x > VW - 200) state = 'pause'; return; }
     A.play('click');
-    if (b.id === 'play') startLevel(Math.min(save.unlocked, LEVELS.length) - 1);
-    else if (b.id === 'levels') state = 'levels';
+    if (b.id === 'play') go(Math.min(save.unlocked, LEVELS.length) - 1);
+    else if (b.id === 'levels') { state = 'levels'; screenT = 0; }
     else if (b.id === 'sound') { save.on = !save.on; A.set({ on: save.on }); persist(); }
     else if (b.id === 'music') { save.music = !save.music; A.set({ music: save.music }); persist(); }
-    else if (b.id === 'back' || b.id === 'menu') state = 'title';
-    else if (b.id.startsWith('lvl')) startLevel(+b.id.slice(3));
-    else if (b.id === 'next') nextLevel();
+    else if (b.id === 'back') { state = 'title'; screenT = 0; }
+    else if (b.id === 'menu') wipe.go('Trust Issues', () => { state = 'title'; screenT = 0; A.music(false); });
+    else if (b.id.startsWith('lvl')) go(+b.id.slice(3));
+    else if (b.id === 'next') { if (!wipe.active) wipe.go(levelIdx + 1 < LEVELS.length ? LEVELS[levelIdx + 1].name : 'The end', nextLevel); }
     else if (b.id === 'resume') state = 'play';
     else if (b.id === 'quit') { state = 'title'; A.music(false); }
     else if (b.id === 'share') share();
@@ -512,12 +497,13 @@
   document.getElementById('t-pause').addEventListener('pointerdown', (e) => { e.preventDefault(); if (state === 'play') state = 'pause'; else if (state === 'pause') state = 'play'; });
   document.getElementById('t-restart').addEventListener('pointerdown', (e) => { e.preventDefault(); onKey('KeyR'); });
 
+  function go(n) { if (wipe.active) return; wipe.go(LEVELS[n].name, () => startLevel(n)); }
   // ---------- loop ----------
   let last = performance.now(), acc = 0, t = 0;
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
-    document.body.classList.toggle('playing', state === 'play');
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt; screenT += dt; ui.frame();
+    document.body.classList.toggle('playing', state === 'play'); K.menuMode(state !== 'play');
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = '#1b1233'; cx.fillRect(0, 0, cv.width, cv.height);
     cx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offX, dpr * offY);
     cx.save(); cx.beginPath(); cx.rect(0, 0, VW, VH); cx.clip();
@@ -544,9 +530,10 @@
       cx.restore();
       if (flash > 0) { flash -= dt; cx.fillStyle = 'rgba(255,255,255,' + Math.max(0, flash * 5) + ')'; cx.fillRect(0, 0, VW, VH); }
       drawHUD(dt);
-      if (state === 'pause') drawPause();
+      if (state === 'pause') drawPause(); else pauseT = 0;
       if (state === 'clear') drawClear(dt, t);
     }
+    wipe.draw(cx, VW, VH, dt);
     cx.restore();
   }
   window.__ti = { startLevel, get state() { return state; }, set state(v) { state = v; }, sim: null, save };

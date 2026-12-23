@@ -282,5 +282,186 @@
     data.persist = function () { if (TEST) return; try { const o = Object.assign({}, data); delete o.persist; localStorage.setItem(key, JSON.stringify(o)); } catch (e) {} };
     return data;
   };
+
+  // ================= Editorial layer (matches sampathake.in) =================
+  // cream paper, espresso ink, gold; Instrument Serif caps headlines, Geist Mono small caps, Geist body.
+  const ED = K.ED = { paper: '#efe8dc', paper2: '#e6dccb', paper3: '#d9ccb6', ink: '#1e1611', ink2: '#3b2c22', mute: '#85745f', gold: '#b8893b', gold2: '#d6b06a', line: 'rgba(30,22,17,0.14)' };
+  K.easeExpo = (t) => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);            // close to cubic-bezier(.16,1,.3,1)
+  K.ramp = (t, start, dur) => K.clamp((t - start) / dur, 0, 1);
+  // big serif caps; rise = 0..1 slides the line up from behind a mask (the portfolio's <Rise>)
+  K.serif = function (c, str, x, y, size, color, o) {
+    o = o || {};
+    c.save(); c.font = (o.italic ? 'italic ' : '') + size + 'px "Instrument Serif", Georgia, serif'; c.textAlign = o.align || 'left'; c.textBaseline = 'alphabetic';
+    if (o.rise != null && o.rise < 1) {
+      const w = c.measureText(str).width, x0 = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x;
+      c.beginPath(); c.rect(x0 - 10, y - size * 0.95, w + 20, size * 1.12); c.clip();
+      y += (1 - K.easeExpo(o.rise)) * size * 1.05;
+    }
+    if (o.ls != null && 'letterSpacing' in c) c.letterSpacing = o.ls + 'px';
+    c.fillStyle = color || ED.ink; c.fillText(o.upper === false ? str : str.toUpperCase(), x, y);
+    c.restore();
+  };
+  K.caps = function (c, str, x, y, size, color, align) {
+    c.save(); c.font = '500 ' + size + 'px "Geist Mono", ui-monospace, monospace'; c.textAlign = align || 'left';
+    if ('letterSpacing' in c) c.letterSpacing = (size * 0.16).toFixed(1) + 'px';
+    c.fillStyle = color || ED.ink2; c.fillText(String(str).toUpperCase(), x, y); c.restore();
+  };
+  K.sans = function (c, str, x, y, size, color, align, maxW) {
+    c.save(); c.font = '400 ' + size + 'px "Geist", system-ui, sans-serif'; c.textAlign = align || 'left'; c.fillStyle = color || ED.ink2;
+    if (!maxW) { c.fillText(str, x, y); c.restore(); return 1; }
+    const words = String(str).split(' '); let line = '', yy = y, n = 0;
+    for (const w of words) { const t = line ? line + ' ' + w : w; if (c.measureText(t).width > maxW && line) { c.fillText(line, x, yy); yy += size * 1.5; line = w; n++; } else line = t; }
+    c.fillText(line, x, yy); c.restore(); return n + 1;
+  };
+  K.paperBg = function (c, W, H, t) {
+    c.fillStyle = ED.paper; c.fillRect(0, 0, W, H);
+    const g = c.createRadialGradient(W * 0.7, H * 0.3, 40, W * 0.7, H * 0.3, W * 0.8); g.addColorStop(0, 'rgba(255,250,240,.7)'); g.addColorStop(1, 'rgba(217,204,182,.35)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+  };
+  // the gold sun from the portfolio's games hero
+  K.goldSun = function (c, x, y, r, t) {
+    const s = 1 + Math.sin((t || 0) * 0.9) * 0.02;
+    const g = c.createRadialGradient(x - r * 0.3, y - r * 0.4, r * 0.05, x, y, r * s);
+    g.addColorStop(0, '#f3dba5'); g.addColorStop(0.38, '#d6b06a'); g.addColorStop(0.7, '#b8893b'); g.addColorStop(1, '#8a6326');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r * s, 0, 7); c.fill();
+  };
+  K.hair = function (c, x1, y1, x2, y2, color) { c.save(); c.strokeStyle = color || ED.line; c.lineWidth = 1; c.beginPath(); c.moveTo(x1, y1 + 0.5); c.lineTo(x2, y2 + 0.5); c.stroke(); c.restore(); };
+  // a framed "card" holding a live render of the game (draw(c) paints at full VW x VH size)
+  K.deckCard = function (c, x, y, w, h, rot, VW, VH, draw, o) {
+    o = o || {};
+    c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(rot || 0);
+    c.shadowColor = 'rgba(30,22,17,.45)'; c.shadowBlur = 40; c.shadowOffsetY = 24;
+    K.rr(c, -w / 2, -h / 2, w, h, 14); c.fillStyle = ED.paper; c.fill(); c.shadowColor = 'transparent';
+    c.strokeStyle = 'rgba(30,22,17,.1)'; c.lineWidth = 1; c.stroke();
+    const p = 8; K.rr(c, -w / 2 + p, -h / 2 + p, w - p * 2, h - p * 2, 8); c.clip();
+    c.translate(-w / 2 + p, -h / 2 + p); c.scale((w - p * 2) / VW, (h - p * 2) / VH);
+    draw(c);
+    c.restore();
+  };
+  // editorial UI: ink pill with gold play circle, outline pills, paper chips
+  K.EdUI = class {
+    constructor(S) { this.S = S; this.btns = []; this.mouse = { x: -1, y: -1 }; this.hov = {}; }
+    frame() { this.btns = []; }
+    _hover(id, x, y, w, h) { const m = this.mouse, on = m.x > x && m.x < x + w && m.y > y && m.y < y + h; this.hov[id] = K.lerp(this.hov[id] || 0, on ? 1 : 0, 0.2); return this.hov[id]; }
+    pill(id, label, x, y, o) {
+      o = o || {}; const c = this.S.ctx, h = o.h || 50, size = o.size || 13;
+      c.save(); c.font = '500 ' + size + 'px "Geist Mono", monospace'; if ('letterSpacing' in c) c.letterSpacing = (size * 0.16) + 'px';
+      const tw = c.measureText(label.toUpperCase()).width; c.restore();
+      const primary = o.kind !== 'outline' && o.kind !== 'paper', w = o.w || tw + (primary ? h + 40 : 48);
+      if (o.align === 'center') x -= w / 2;
+      const hv = this._hover(id, x, y, w, h), sc = 1 + hv * 0.03;
+      c.save(); c.translate(x + w / 2, y + h / 2); c.scale(sc, sc); c.translate(-(x + w / 2), -(y + h / 2));
+      K.rr(c, x, y, w, h, h / 2);
+      if (primary) { c.fillStyle = o.bg || ED.ink; c.fill(); }
+      else if (o.kind === 'paper') { c.fillStyle = 'rgba(239,232,220,.92)'; c.fill(); }
+      else { c.fillStyle = K.alpha('#1e1611', 0.06 * hv); c.fill(); c.strokeStyle = 'rgba(30,22,17,' + (0.25 + 0.55 * hv) + ')'; c.lineWidth = 1.2; c.stroke(); }
+      K.caps(c, label, x + (primary ? 24 : w / 2), y + h / 2 + size * 0.36, size, primary ? (o.fg || ED.paper) : ED.ink, primary ? 'left' : 'center');
+      if (primary) { const r = h / 2 - 6, cx = x + w - r - 6 + hv * 2, cy = y + h / 2; c.fillStyle = o.dot || ED.gold; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill(); c.fillStyle = ED.ink; c.beginPath(); c.moveTo(cx - r * 0.3, cy - r * 0.42); c.lineTo(cx + r * 0.45, cy); c.lineTo(cx - r * 0.3, cy + r * 0.42); c.closePath(); c.fill(); }
+      c.restore();
+      this.btns.push({ id, x, y, w, h }); return w;
+    }
+    link(id, label, x, y, size, align) {
+      const c = this.S.ctx; size = size || 12;
+      c.save(); c.font = '500 ' + size + 'px "Geist Mono", monospace'; if ('letterSpacing' in c) c.letterSpacing = (size * 0.16) + 'px';
+      const w = c.measureText(label.toUpperCase()).width; c.restore();
+      const x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+      const hv = this._hover(id, x0, y - size, w, size * 1.6);
+      K.caps(c, label, x0, y, size, ED.ink2, 'left');
+      c.save(); c.fillStyle = ED.ink; c.fillRect(x0 + w * hv, y + 5, w * (1 - hv), 1); c.restore();
+      this.btns.push({ id, x: x0, y: y - size, w, h: size * 1.8 });
+    }
+    hit(v) { return this.btns.find(b => v.x > b.x && v.x < b.x + b.w && v.y > b.y && v.y < b.y + b.h); }
+    bind(canvas, cb) {
+      canvas.addEventListener('pointermove', (e) => { const v = this.S.toView(e); this.mouse.x = v.x; this.mouse.y = v.y; });
+      canvas.addEventListener('pointerdown', (e) => { const v = this.S.toView(e); this.mouse.x = v.x; this.mouse.y = v.y; const b = this.hit(v); cb(b ? b.id : null, v); });
+    }
+  };
+  // paper screen wipe between scenes (rises up, swaps, then leaves)
+  K.Wipe = class {
+    constructor() { this.t = -1; this.cb = null; this.label = ''; }
+    go(label, cb) { this.t = 0; this.cb = cb; this.label = label || ''; this.done = false; }
+    get active() { return this.t >= 0; }
+    draw(c, W, H, dt) {
+      if (this.t < 0) return; this.t += dt;
+      const inD = 0.45, hold = 0.18, outD = 0.55;
+      let cover;
+      if (this.t < inD) cover = K.easeExpo(this.t / inD);
+      else { if (!this.done) { this.done = true; this.cb && this.cb(); } cover = this.t < inD + hold ? 1 : 1 - K.easeExpo((this.t - inD - hold) / outD); }
+      const top = this.t < inD ? H * (1 - cover) : 0, bottom = this.t < inD ? H : H * cover;
+      c.save(); c.fillStyle = ED.paper; c.fillRect(0, top, W, bottom - top);
+      c.fillStyle = ED.gold; c.fillRect(0, this.t < inD ? top : bottom - 3, W, 3);
+      if (this.label && cover > 0.6) { c.globalAlpha = Math.min(1, (cover - 0.6) * 3); K.serif(c, this.label, W / 2, H / 2 + 30, 92, ED.ink, { align: 'center' }); }
+      c.restore();
+      if (this.t > inD + hold + outD) this.t = -1;
+    }
+  };
+
+  // shared editorial title screen. o: {t, VW, VH, ui, kicker, words:[a,b], blurb, scene(c), primary:{id,label}, secondary:[{id,label}], stats:[[big,small]], note}
+  K.edTitle = function (c, o) {
+    const { VW, VH, ui, t } = o, E = ED;
+    K.paperBg(c, VW, VH, t);
+    // right: sun + deck card with the live game
+    const m = ui.mouse, px = m.x > 0 ? (m.x / VW - 0.5) : 0, py = m.y > 0 ? (m.y / VH - 0.5) : 0;
+    const ap = K.easeExpo(K.ramp(t, 0.1, 1.1));
+    K.goldSun(c, 715 + px * 10, 205 + py * 8, 150 * (0.6 + 0.4 * ap), t);
+    const cw = 410, ch = cw * 9 / 16, cx = 505 + px * -14, cy = 150 + (1 - ap) * 80 + py * -10;
+    c.save(); c.globalAlpha = ap;
+    if (o.scene) K.deckCard(c, cx + 34, cy - 30, cw * 0.86, ch * 0.86, 0.13, VW, VH, o.sceneBack || o.scene);
+    if (o.scene) K.deckCard(c, cx, cy, cw, ch, -0.05 + px * 0.03, VW, VH, o.scene);
+    c.restore();
+    if (o.caption) { K.caps(c, o.caption[0], cx + 8, cy + ch + 40, 10, E.gold); K.serif(c, o.caption[1], cx + 8, cy + ch + 78, 36, E.ink, { rise: K.ramp(t, 0.5, 0.9) }); }
+    // left: kicker, giant serif title, blurb, buttons, stats
+    const L = 64, top = 66;
+    c.save(); c.globalAlpha = K.ramp(t, 0, 0.5); c.fillStyle = E.gold; c.beginPath(); c.arc(L + 3, top - 4, 3, 0, 7); c.fill(); K.caps(c, o.kicker, L + 16, top, 10, E.ink2); c.restore();
+    const fs = o.size || 98;
+    K.serif(c, o.words[0], L - 4, top + 16 + fs * 0.8, fs, E.ink, { rise: K.ramp(t, 0.05, 0.9) });
+    K.serif(c, o.words[1], L - 4, top + 16 + fs * 1.62, fs, E.gold, { rise: K.ramp(t, 0.15, 0.9) });
+    const by = top + 16 + fs * 1.62 + 38;
+    c.save(); c.globalAlpha = K.ramp(t, 0.3, 0.6); const lines = K.sans(c, o.blurb, L, by, 15, E.ink2, 'left', 380); c.restore();
+    const ay = by + lines * 22 + 18;
+    c.save(); c.globalAlpha = K.ramp(t, 0.4, 0.6);
+    let bx = L; if (o.primary) bx += ui.pill(o.primary.id, o.primary.label, bx, ay, { h: 50 }) + 12;
+    (o.secondary || []).slice(0, 1).forEach(b => { bx += ui.pill(b.id, b.label, bx, ay, { kind: 'outline', h: 50, size: 11 }) + 10; });
+    let lx = L; (o.secondary || []).slice(1).forEach(b => { ui.link(b.id, b.label, lx, ay + 72, 10); c.save(); c.font = '500 10px "Geist Mono", monospace'; if ('letterSpacing' in c) c.letterSpacing = '1.6px'; lx += c.measureText(b.label.toUpperCase()).width + 30; c.restore(); });
+    c.restore();
+    if (o.stats) {
+      const sy = VH - 28; c.save(); c.globalAlpha = K.ramp(t, 0.5, 0.6); K.hair(c, L, sy - 46, L + 400, sy - 46, 'rgba(30,22,17,.2)');
+      o.stats.forEach(([b, sm], i) => { K.serif(c, b, L + i * 130, sy - 8, 40, E.ink, { upper: false }); K.caps(c, sm, L + i * 130, sy + 10, 9, E.mute); });
+      c.restore();
+    }
+    if (o.note) K.caps(c, o.note, VW - 28, VH - 22, 9, E.mute, 'right');
+  };
+  // editorial result / pause card over the game
+  K.edCard = function (c, VW, VH, t, o) {
+    const E = ED, k = K.easeExpo(K.ramp(t, 0, 0.7));
+    c.fillStyle = 'rgba(30,22,17,' + (0.55 * Math.min(1, t * 3)) + ')'; c.fillRect(0, 0, VW, VH);
+    const w = o.w || 520, h = o.h || 330, x = (VW - w) / 2, y = (VH - h) / 2 + (1 - k) * 60;
+    c.save(); c.globalAlpha = k; c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 50; c.shadowOffsetY = 30;
+    K.rr(c, x, y, w, h, 18); c.fillStyle = E.paper; c.fill(); c.restore();
+    c.save(); c.globalAlpha = k;
+    if (o.kicker) { c.fillStyle = E.gold; c.beginPath(); c.arc(x + 40, y + 46, 3, 0, 7); c.fill(); K.caps(c, o.kicker, x + 52, y + 50, 10, E.ink2); }
+    if (o.title) K.serif(c, o.title, x + 36, y + 120, o.titleSize || 72, o.titleColor || E.ink, { rise: K.ramp(t, 0.1, 0.8) });
+    if (o.title2) K.serif(c, o.title2, x + 36, y + 120 + (o.titleSize || 72) * 0.85, o.titleSize || 72, E.gold, { rise: K.ramp(t, 0.18, 0.8) });
+    c.restore();
+    return { x, y, w, h, k };
+  };
+  K.edStats = function (c, x, y, w, stats, t) {
+    K.hair(c, x, y - 46, x + w, y - 46, 'rgba(30,22,17,.25)');
+    const n = stats.length;
+    stats.forEach(([b, s], i) => { const a = K.ramp(t, 0.25 + i * 0.08, 0.5); c.save(); c.globalAlpha = a; K.serif(c, String(b), x + i * (w / n), y, 46, ED.ink, { upper: false }); K.caps(c, s, x + i * (w / n), y + 20, 9, ED.mute); c.restore(); });
+  };
+  // HUD chip: paper pill with caps label and serif value, sits cleanly over bright gameplay
+  K.chip = function (c, x, y, label, value, o) {
+    o = o || {}; const E = ED;
+    c.save(); c.font = (o.vs || 30) + 'px "Instrument Serif", Georgia, serif'; const vw = c.measureText(String(value)).width; c.restore();
+    c.save(); c.font = '500 9px "Geist Mono", monospace'; if ('letterSpacing' in c) c.letterSpacing = '1.4px'; const lw = c.measureText(String(label).toUpperCase()).width; c.restore();
+    const w = Math.max(vw, lw) + 32, h = o.h || 56, x0 = o.align === 'right' ? x - w : o.align === 'center' ? x - w / 2 : x;
+    c.save(); c.shadowColor = 'rgba(20,10,5,.3)'; c.shadowBlur = 14; c.shadowOffsetY = 6; K.rr(c, x0, y, w, h, 14); c.fillStyle = 'rgba(239,232,220,.94)'; c.fill(); c.restore();
+    K.caps(c, label, x0 + 16, y + 18, 9, o.labelColor || E.mute);
+    K.serif(c, value, x0 + 15, y + h - 10, o.vs || 30, o.color || E.ink, { upper: false });
+    return w;
+  };
+  K.grain = function () { if (document.querySelector('.k-grain')) return; const g = document.createElement('div'); g.className = 'k-grain'; document.body.appendChild(g); };
+  K.menuMode = (on) => document.body.classList.toggle('k-menu', !!on);
   window.K = K;
 })();

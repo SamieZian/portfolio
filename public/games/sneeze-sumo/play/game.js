@@ -2,14 +2,15 @@
 (function () {
   const VW = 960, VH = 540, FLOOR = 392, RING_L = 170, RING_R = 790;
   const S = K.setup(document.getElementById('c'), VW, VH), c = S.ctx;
-  const save = K.SAVE('sneeze_sumo_v1', { wins: 0, played: 0, diff: 1, on: true, music: true });
+  const save = K.SAVE('sneeze_sumo_v1', { wins: 0, played: 0, diff: 1, on: true, music: true, nightmareWins: 0 });
   const A = new K.Synth(save);
   const BOT = /[?&]bot/.test(location.search);
   const SONG = { bpm: 116, bass: [45, 45, 52, 45, 48, 48, 55, 48, 43, 43, 50, 43, 44, 44, 52, 50], lead: [69, -1, 72, 74, 76, -1, 74, 72, 69, -1, -1, 67, 69, -1, -1, -1, 72, -1, 74, 76, 79, -1, 76, 74, 72, -1, 69, -1, 67, -1, -1, -1], leadType: 'triangle' };
-  const parts = new K.Particles(), pops = new K.Pops(), ui = new K.UI(S);
+  const parts = new K.Particles(), pops = new K.Pops(), ui = new K.EdUI(S);
   const pad = new K.TouchPad([{ id: 'sneeze', label: 'ACHOO', color: '#ff4d8d' }, { id: 'hop', label: 'HOP', color: '#4d7bff', col: 1 }]);
   const keys = new K.Keys((code) => onKey(code));
-  const DIFF = [{ name: 'EASY', react: 0.55, aim: 0.5, hop: 0.25 }, { name: 'NORMAL', react: 0.32, aim: 0.75, hop: 0.55 }, { name: 'HARD', react: 0.18, aim: 0.95, hop: 0.85 }];
+  const DIFF = [{ name: 'Easy', react: 0.55, aim: 0.5, hop: 0.25, shrink: 0 }, { name: 'Normal', react: 0.32, aim: 0.75, hop: 0.55, shrink: 0 }, { name: 'Hard', react: 0.18, aim: 0.95, hop: 0.85, shrink: 6 }, { name: 'Nightmare', react: 0.09, aim: 1, hop: 0.97, shrink: 11 }];
+  let ringL = RING_L, ringR = RING_R, screenT = 0, pauseT = 0; const wipe = new K.Wipe(); K.grain();
 
   let state = 'title', mode = '1p', P = [], score = [0, 0], round = 1, banner = null, slow = 0, shake = 0, zoom = 1, t = 0, roundT = 0, pollen = [], pollenT = 4, endT = 0, winner = -1, petals = [];
   for (let i = 0; i < 40; i++) petals.push({ x: Math.random() * VW, y: Math.random() * VH, s: 3 + Math.random() * 4, v: 20 + Math.random() * 30, ph: Math.random() * 6 });
@@ -19,16 +20,16 @@
   }
   function startMatch(m) { mode = m; score = [0, 0]; round = 1; startRound(); A.music(SONG); }
   function startRound() {
-    P = [wrestler(0), wrestler(1)]; pollen = []; pollenT = 3 + Math.random() * 3; roundT = 0; winner = -1;
-    state = 'intro'; banner = { text: 'ROUND ' + round, sub: 'HAKKEYOI!', t: 0 };
+    P = [wrestler(0), wrestler(1)]; pollen = []; ringL = RING_L; ringR = RING_R; pollenT = 3 + Math.random() * 3; roundT = 0; winner = -1;
+    state = 'intro'; banner = { text: 'Round ' + round, sub: 'hakkeyoi!', t: 0 };
   }
 
   // ---------- input ----------
   function onKey(code) {
     A.unlock();
     if (code === 'KeyM') { save.on = !save.on; A.apply(); save.persist(); }
-    if (state === 'title') { if (code === 'Enter' || code === 'Space') startMatch('1p'); if (code === 'Digit2') startMatch('2p'); }
-    else if (state === 'match' && endT > 1 && (code === 'Enter' || code === 'Space')) startMatch(mode);
+    if (state === 'title') { if (code === 'Enter' || code === 'Space') go('1p'); if (code === 'Digit2') go('2p'); }
+    else if (state === 'match' && endT > 1 && (code === 'Enter' || code === 'Space')) go(mode);
     else if (state === 'fight' && (code === 'Escape' || code === 'KeyP')) state = 'pause';
     else if (state === 'pause' && (code === 'Escape' || code === 'KeyP' || code === 'Enter')) state = 'fight';
   }
@@ -47,7 +48,7 @@
     // dodge an incoming sneeze by hopping
     if (foe.charging && foe.charge > 0.35 && dist < 360) { ai.hopT += dt; if (ai.hopT > D.react && Math.random() < D.hop * 0.06 && me.y >= FLOOR) inp.hop = true; } else ai.hopT = 0;
     // stay away from the edge
-    const edgeL = me.x - RING_L, edgeR = RING_R - me.x;
+    const edgeL = me.x - ringL, edgeR = ringR - me.x;
     if (edgeL < 90) inp.r = true; else if (edgeR < 90) inp.l = true;
     else if (dist > range * 0.85) { if (dx > 0) inp.r = true; else inp.l = true; }
     // grab nearby pollen
@@ -81,6 +82,8 @@
   }
   function step(dt) {
     roundT += dt;
+    const sh = mode === '1p' ? DIFF[save.diff].shrink : 0;
+    if (sh && roundT > 12 && state === 'fight') { ringL = Math.min(330, ringL + sh * dt); ringR = Math.max(630, ringR - sh * dt); }
     pollenT -= dt;
     if (pollenT <= 0) { pollenT = 6 + Math.random() * 5; pollen.push({ x: RING_L + 80 + Math.random() * (RING_R - RING_L - 160), y: -20, vy: 40, ph: Math.random() * 6 }); }
     for (const p of pollen) { p.y += p.vy * dt; p.x += Math.sin(t * 2 + p.ph) * 30 * dt; if (p.y > FLOOR - 40) p.y = FLOOR - 40; }
@@ -112,7 +115,7 @@
       me.vy += 1500 * dt; me.x += me.vx * dt; me.y += me.vy * dt;
       if (me.y >= FLOOR) { if (me.vy > 300) { me.vsq = -me.vy / 60; if (A.ctx) A.tone('sine', 90, A.t, 0.15, 0.5, 45); shake = Math.max(shake, 3); } me.y = FLOOR; me.vy = 0; me.vx *= Math.pow(0.02, dt); }
       // ring out
-      if ((me.x < RING_L - 10 || me.x > RING_R + 10) && state === 'fight') ringOut(me);
+      if ((me.x < ringL - 10 || me.x > ringR + 10) && state === 'fight') ringOut(me);
     }
     // body bump (sumo shove)
     if (!a.out && !b.out) {
@@ -140,7 +143,7 @@
     parts.confetti(w.x, w.y - 100, 50);
     if (A.ctx) { A.tone('square', 700, A.t, 0.6, 0.12, 120); A.hiss(A.t, 0.5, 0.3, 'bandpass', 1200, 200); }
     state = 'roundEnd'; endT = 0;
-    banner = { text: (mode === '1p' ? (w.i === 0 ? 'YOU WIN THE ROUND' : 'CPU WINS THE ROUND') : (w.i === 0 ? 'P1' : 'P2') + ' WINS THE ROUND'), t: 0 };
+    banner = { text: (mode === '1p' ? (w.i === 0 ? 'Your round' : 'CPU round') : (w.i === 0 ? 'P1' : 'P2') + ' round'), t: 0 };
   }
 
   // ---------- drawing ----------
@@ -172,6 +175,8 @@
     c.strokeStyle = '#8a6b2a'; c.lineWidth = 3; c.setLineDash([10, 8]); c.beginPath(); c.moveTo(RING_L, FLOOR + 2); c.lineTo(RING_R, FLOOR + 2); c.stroke(); c.setLineDash([]);
     // danger glow at edges
     K.glow(c, RING_L, FLOOR, 60, '#ff3355', 0.25 + 0.1 * Math.sin(t * 6)); K.glow(c, RING_R, FLOOR, 60, '#ff3355', 0.25 + 0.1 * Math.cos(t * 6));
+    // shrinking ring ropes (hard modes)
+    if (ringL > RING_L + 1) { for (const x of [ringL, ringR]) { K.glow(c, x, FLOOR, 50, '#ff3355', 0.4); c.fillStyle = '#ff3355'; c.fillRect(x - 3, FLOOR - 30, 6, 36); } c.fillStyle = 'rgba(30,10,20,.35)'; c.fillRect(RING_L - 60, FLOOR - 6, ringL - RING_L + 60, 40); c.fillRect(ringR, FLOOR - 6, RING_R - ringR + 60, 40); }
     // tachiai lines
     c.fillStyle = '#fff'; c.fillRect(VW / 2 - 60, FLOOR + 6, 6, 18); c.fillRect(VW / 2 + 54, FLOOR + 6, 6, 18);
   }
@@ -250,63 +255,57 @@
     }
   }
   function drawHUD() {
-    // score pips
     for (const i of [0, 1]) {
-      const x = i === 0 ? 30 : VW - 30, al = i === 0 ? 'left' : 'right';
-      K.text(c, P[i] ? P[i].name : '', x, 46, 30, P[i] ? ['#fff', P[i].color] : '#fff', { align: al, shine: false });
-      for (let k = 0; k < 3; k++) { const px = i === 0 ? x + 12 + k * 30 : x - 12 - k * 30; K.glossCircle(c, px, 70, 10, k < score[i] ? '#ffd23f' : '#3a2a66', { shadow: false, lw: 2.5 }); }
+      if (!P[i]) continue;
+      const right = i === 1, x = right ? VW - 18 : 18;
+      const w = K.chip(c, x, 16, (mode === '1p' && i === 1 ? 'cpu · ' + DIFF[save.diff].name : P[i].name), score[i] + ' / 3', { align: right ? 'right' : 'left', color: P[i].color });
+      if (P[i].mega) K.caps(c, 'mega sneeze ready', right ? VW - 18 : 18, 92, 9, K.ED.gold2, right ? 'right' : 'left');
     }
-    K.small(c, 'first to 3', VW / 2, 30, 14, 'rgba(255,255,255,.7)');
-    if (P[0] && P[0].mega) K.small(c, 'MEGA SNEEZE READY', 30 + 60, 104, 13, '#ffd23f');
+    K.chip(c, VW / 2, 16, 'round', String(round), { align: 'center' });
+    if (ringL > RING_L + 1) K.caps(c, 'the ring is shrinking', VW / 2, 92, 9, '#ffb3c0', 'center');
   }
   function drawBanner(dt) {
     if (!banner) return; banner.t += dt;
-    const k = banner.t < 0.45 ? K.easeOutElastic(banner.t / 0.45) : 1;
-    c.save(); c.translate(VW / 2, 190); c.scale(k, k); c.rotate(-0.04);
-    K.text(c, banner.text, 0, 0, banner.text.length > 12 ? 50 : 76, ['#ffffff', '#ffd23f']);
-    if (banner.sub && banner.t > 0.8) K.text(c, banner.sub, 0, 70, 52, ['#ffd1ec', '#ff4d8d']);
+    c.save(); c.shadowColor = 'rgba(20,10,5,.55)'; c.shadowBlur = 22; c.shadowOffsetY = 6;
+    K.serif(c, banner.text, VW / 2, 200, banner.text.length > 14 ? 64 : 100, K.ED.paper, { align: 'center', rise: Math.min(1, banner.t * 1.6) });
+    if (banner.sub && banner.t > 0.7) K.serif(c, banner.sub, VW / 2, 280, 72, K.ED.gold2, { align: 'center', italic: true, rise: Math.min(1, (banner.t - 0.7) * 2) });
     c.restore();
   }
-  function drawTitle() {
+  function demoScene() {
     drawArena();
-    const demoA = { ...wrestler(0), x: 380, charging: true, charge: 0.5 + 0.5 * Math.abs(Math.sin(t)), name: '' }, demoB = { ...wrestler(1), x: 600, name: '' };
-    drawWrestler(demoA); drawWrestler(demoB);
-    c.fillStyle = 'rgba(14,6,40,.45)'; c.fillRect(0, 0, VW, VH);
-    c.save(); c.translate(VW / 2, 120 + Math.sin(t * 3) * 4); c.rotate(-0.04);
-    K.text(c, 'SNEEZE', -10, 0, 104, ['#d9ffb0', '#58e06a']); K.text(c, 'SUMO', 20, 92, 104, ['#ffd1ec', '#ff4d8d']);
-    c.restore();
-    ui.button('1p', '▶ 1 PLAYER', VW / 2 - 290, 300, 270, 66, '#17d38c', { size: 30 });
-    ui.button('2p', '2 PLAYERS', VW / 2 + 20, 300, 270, 66, '#ff8a3d', { size: 30 });
-    ui.button('diff', 'CPU: ' + DIFF[save.diff].name, VW / 2 - 290, 384, 270, 50, '#7a5cff', { size: 22 });
-    ui.button('sound', save.on ? 'SOUND ON' : 'SOUND OFF', VW / 2 + 20, 384, 270, 50, '#4d7bff', { size: 22 });
-    K.small(c, K.isTouch() ? 'Stick to shuffle · hold ACHOO to charge, let go to sneeze · HOP to dodge' : 'P1: A D move · W hop · hold S to charge a sneeze     P2: arrows, hold ↓', VW / 2, 470, 16, '#fff');
-    K.small(c, 'Push your rival out of the ring with the power of your nose. Grab flowers for a MEGA sneeze.', VW / 2, 496, 15, 'rgba(255,255,255,.8)');
-    K.small(c, 'Matches won vs CPU: ' + save.wins, VW / 2, 522, 14, '#ffd23f');
+    const a = { ...wrestler(0), x: 380, charging: true, charge: 0.5 + 0.5 * Math.abs(Math.sin(t)), name: '' }, b = { ...wrestler(1), x: 600, name: '' };
+    drawWrestler(a); drawWrestler(b);
+  }
+  function drawTitle() {
+    K.edTitle(c, {
+      t: screenT, VW, VH, ui, kicker: 'Honk Arcade · Versus · 1 or 2 players', words: ['Sneeze', 'Sumo'],
+      blurb: 'Hold to charge, let go to sneeze. Blast your rival out of the ring, but every sneeze pushes you back too.',
+      scene: demoScene, caption: ['CPU level', DIFF[save.diff].name],
+      primary: { id: '1p', label: '1 Player' },
+      secondary: [{ id: '2p', label: '2 Players' }, { id: 'diff', label: 'CPU: ' + DIFF[save.diff].name }, { id: 'sound', label: save.on ? 'Sound on' : 'Sound off' }],
+      stats: [[String(save.wins), 'wins vs cpu'], [String(save.played), 'matches'], [String(save.nightmareWins || 0), 'nightmare wins']],
+      note: K.isTouch() ? 'stick to shuffle · hold achoo · hop to dodge' : 'p1: a d w, hold s · p2: arrows, hold down'
+    });
   }
   function drawMatchEnd(dt) {
     endT += dt;
-    c.fillStyle = 'rgba(14,6,40,' + Math.min(0.6, endT) + ')'; c.fillRect(0, 0, VW, VH);
-    const k = K.easeOutBack(Math.min(1, endT * 2.2));
-    c.save(); c.translate(VW / 2, VH / 2 - 20); c.scale(k, k);
-    K.rr(c, -260, -150, 520, 280, 32); const g = c.createLinearGradient(0, -150, 0, 130); g.addColorStop(0, '#fff'); g.addColorStop(1, '#ffe3f2'); c.fillStyle = g; c.fill(); c.lineWidth = 6; c.strokeStyle = K.INK; c.stroke();
     const w = score[0] > score[1] ? 0 : 1;
-    const title = mode === '1p' ? (w === 0 ? 'YOKOZUNA!' : 'CPU WINS') : (w === 0 ? 'P1 WINS!' : 'P2 WINS!');
-    K.text(c, title, 0, -70, 60, w === 0 || mode === '2p' ? ['#fff7a8', '#ffb31a'] : ['#ffffff', '#3d8bff']);
-    K.text(c, score[0] + ' - ' + score[1], 0, 20, 70, ['#fff', '#ff4d8d']);
-    K.small(c, mode === '1p' ? (w === 0 ? 'Your nose is legendary.' : 'Blow your nose and try again.') : 'Rematch?', 0, 70, 20, K.INK);
-    c.restore();
-    if (endT > 0.7) { ui.button('again', 'REMATCH', VW / 2 - 230, VH / 2 + 140, 220, 58, '#17d38c'); ui.button('menu', 'MENU', VW / 2 + 10, VH / 2 + 140, 220, 58, '#7a5cff'); }
+    const title = mode === '1p' ? (w === 0 ? ['Yoko', 'zuna'] : ['CPU', 'wins']) : (w === 0 ? ['Player 1', 'wins'] : ['Player 2', 'wins']);
+    const b = K.edCard(c, VW, VH, endT, { kicker: 'Match over' + (mode === '1p' ? ' · ' + DIFF[save.diff].name : ''), title: title[0], title2: title[1], w: 560, h: 420 });
+    K.edStats(c, b.x + 36, b.y + 300, b.w - 72, [[score[0] + ' – ' + score[1], 'final score'], [round, 'rounds'], [save.wins, 'total wins']], endT);
+    if (endT > 0.5) { ui.pill('again', 'Rematch', b.x + 36, b.y + b.h - 78); ui.pill('menu', 'Menu', b.x + 236, b.y + b.h - 78, { kind: 'outline', size: 11 }); }
   }
   ui.bind(document.getElementById('c'), (id) => {
     A.unlock(); if (!id) return;
     if (A.ctx) A.tone('square', 700, A.t, 0.05, 0.1);
-    if (id === '1p') startMatch('1p'); else if (id === '2p') startMatch('2p');
-    else if (id === 'diff') { save.diff = (save.diff + 1) % 3; save.persist(); }
+    if (id === '1p') go('1p'); else if (id === '2p') go('2p');
+    else if (id === 'diff') { save.diff = (save.diff + 1) % 4; save.persist(); }
     else if (id === 'sound') { save.on = !save.on; A.apply(); save.persist(); }
-    else if (id === 'again') startMatch(mode); else if (id === 'menu') { state = 'title'; A.music(null); }
+    else if (id === 'again') go(mode); else if (id === 'menu') wipe.go('Sneeze Sumo', () => { state = 'title'; screenT = 0; A.music(null); });
     else if (id === 'resume') state = 'fight';
   });
 
+  function go(m) { if (wipe.active) return; wipe.go('Hakkeyoi', () => startMatch(m)); }
   // ---------- loop ----------
   let last = performance.now();
   function tick(dt) {
@@ -316,20 +315,20 @@
     if (state === 'roundEnd') {
       endT += dt;
       if (endT > 2.4) {
-        if (score[0] >= 3 || score[1] >= 3) { state = 'match'; endT = 0; banner = null; save.played++; if (mode === '1p' && score[0] > score[1]) save.wins++; save.persist(); parts.confetti(VW / 2, 200, 120); }
+        if (score[0] >= 3 || score[1] >= 3) { state = 'match'; endT = 0; banner = null; save.played++; if (mode === '1p' && score[0] > score[1]) { save.wins++; if (save.diff === 3) save.nightmareWins++; } save.persist(); parts.confetti(VW / 2, 200, 120); }
         else { round++; startRound(); }
       }
     }
     parts.update(dt); pops.update(dt); shake = Math.max(0, shake - dt * 30); zoom += (1 - zoom) * Math.min(1, dt * 4);
-    pad.show(state === 'fight' && mode === '1p');
+    pad.show(state === 'fight' && mode === '1p'); K.menuMode(state === 'title' || state === 'match' || state === 'pause');
     keys.endFrame();
   }
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt; screenT += dt;
     tick(dt);
     S.begin(); ui.frame();
-    if (state === 'title') { drawTitle(); S.end(); return; }
+    if (state === 'title') { drawTitle(); wipe.draw(c, VW, VH, dt); S.end(); return; }
     c.save();
     c.translate(VW / 2, VH / 2); c.scale(zoom, zoom); c.translate(-VW / 2, -VH / 2);
     if (shake > 0) c.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
@@ -337,8 +336,9 @@
     c.restore();
     K.vignette(c, VW, VH, 0.3);
     drawHUD(); drawBanner(dt);
-    if (state === 'pause') { c.fillStyle = 'rgba(14,6,40,.6)'; c.fillRect(0, 0, VW, VH); K.text(c, 'PAUSED', VW / 2, 200, 70, '#fff'); ui.button('resume', 'RESUME', VW / 2 - 120, 250, 240, 64, '#17d38c'); ui.button('menu', 'MENU', VW / 2 - 120, 330, 240, 54, '#7a5cff', { size: 22 }); }
+    if (state === 'pause') { pauseT += dt; const b = K.edCard(c, VW, VH, pauseT, { kicker: 'Paused', title: 'Blow your', title2: 'nose', w: 460, h: 300 }); ui.pill('resume', 'Resume', b.x + 36, b.y + 216); ui.pill('menu', 'Menu', b.x + 230, b.y + 216, { kind: 'outline', size: 11 }); } else pauseT = 0;
     if (state === 'match') drawMatchEnd(dt);
+    wipe.draw(c, VW, VH, dt);
     S.end();
   }
   window.__ss = { get state() { return state; }, startMatch, sim(sec) { for (let i = 0; i < sec * 60; i++) { tick(1 / 60); if (banner) banner.t += 1 / 60; if (state === 'match') break; } }, get score() { return score; }, get P() { return P; } };

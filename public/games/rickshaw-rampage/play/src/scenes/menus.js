@@ -100,6 +100,8 @@ RR.MenuScene = class extends Phaser.Scene {
     const sg = this.add.graphics(); sg.fillStyle(0x2a1f3d, 0.85); sg.fillRoundedRect(12, 12, 160, 50, 16);
     this.add.image(40, 37, 'star_on').setScale(0.5 / RR.R);
     this.add.text(64, 37, RR.Save.totalStars() + ' / ' + RR.LEVELS.length * 3, { fontFamily: RR.FONT, fontSize: '24px', color: '#ffffff' }).setOrigin(0, 0.5);
+    const hardLabel = () => RR.Save.data.hard ? 'HARD: ON' : 'HARD: OFF';
+    const hb = RR.button(this, W - 150, 38, 140, 48, hardLabel(), RR.Save.data.hard ? 0xc2412d : 0x5a4e8c, () => { RR.Save.data.hard = !RR.Save.data.hard; RR.Save.save && RR.Save.save(); try { localStorage.setItem('rr_hard', RR.Save.data.hard ? '1' : '0'); } catch (e) {} this.scene.restart(); }, { size: 16 });
     const snd = RR.button(this, W - 42, 38, 56, 48, RR.Audio.muted ? '🔇' : '🔊', 0x5a4e8c, () => { RR.Audio.setMuted(!RR.Audio.muted); snd.label.setText(RR.Audio.muted ? '🔇' : '🔊'); if (!RR.Audio.muted) RR.Audio.playMusic('menu'); }, { size: 20 });
     this.input.once('pointerdown', () => { RR.Audio.unlock(); RR.Audio.playMusic('menu'); });
     this.input.keyboard.once('keydown', () => { RR.Audio.unlock(); RR.Audio.playMusic('menu'); });
